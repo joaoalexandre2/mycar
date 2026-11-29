@@ -330,6 +330,12 @@ class UsoVeiculoController extends Controller
 
             $veiculo = VeiculoConta::whereKey($uso->veiculo_conta_id)->lockForUpdate()->first();
 
+            // Mesma ordem de travas da reserva (veículo, depois motorista): duas saídas do mesmo
+            // motorista em carros diferentes ficam em fila em vez de passarem juntas pela checagem abaixo.
+            if ($uso->motorista_id) {
+                Motorista::whereKey($uso->motorista_id)->lockForUpdate()->first();
+            }
+
             if (!$uso->motorista) {
                 return response()->json(['message' => 'Esta reserva não tem motorista. Edite a reserva e informe quem vai dirigir.'], 422);
             }
@@ -338,9 +344,11 @@ class UsoVeiculoController extends Controller
                 return response()->json(['message' => $motivo], 422);
             }
 
+            // lockForUpdate: leitura do valor mais recente, não do snapshot aberto antes das travas.
             $emUso = UsoVeiculo::with('motorista')
                 ->where('veiculo_conta_id', $uso->veiculo_conta_id)
                 ->where('status', 'em_uso')
+                ->lockForUpdate()
                 ->first();
 
             if ($emUso) {
@@ -356,6 +364,7 @@ class UsoVeiculoController extends Controller
                 ->where('motorista_id', $uso->motorista_id)
                 ->where('status', 'em_uso')
                 ->where('id', '!=', $uso->id)
+                ->lockForUpdate()
                 ->first();
 
             if ($viagemAberta) {
