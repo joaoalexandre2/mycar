@@ -228,7 +228,6 @@ Resultado da última execução local: 893 testes aprovados (5670 asserções) e
 ## Problemas técnicos conhecidos
 
 - **Comentário desatualizado:** o docblock de `RegisterController::store` fala em "três perfis", mas o código aceita quatro (`oficina`, `pessoa`, `frota` e `estetica`).
-- **Licença não incluída:** o `composer.json` declara MIT, mas o repositório não tem o arquivo `LICENSE`.
 - **Banco de desenvolvimento:** o padrão é SQLite. Em produção, a configuração deve ser revisada por quem faz o deploy.
 
 ## Telas
