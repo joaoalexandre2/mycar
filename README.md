@@ -1,82 +1,125 @@
-<div align="center">
+# MyCar API
 
-# 🚗 MyCar API
+API REST em Laravel 12 para gestão de veículos. Um único backend atende quatro perfis de conta, cada um com seus dados e telas: **frota**, **oficina**, **pessoa** e **estética automotiva**. O perfil principal é o **MyCar Frota**.
 
-### API REST para gestão de frotas, com oficinas e cuidados com o carro
+O frontend em React fica em [joaoalexandre2/mycar_frontend](https://github.com/joaoalexandre2/mycar_frontend).
 
-Um único backend Laravel que atende quatro perfis, cada um com seus dados e suas telas. O foco principal é a **MyCar Frota**.
+## Problema e público-alvo
 
-![PHP](https://img.shields.io/badge/PHP-8.2+-777BB4?style=for-the-badge&logo=php&logoColor=white)
-![Laravel](https://img.shields.io/badge/Laravel-12-FF2D20?style=for-the-badge&logo=laravel&logoColor=white)
-![SQLite](https://img.shields.io/badge/SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white)
-![PHPUnit](https://img.shields.io/badge/PHPUnit-tests-366488?style=for-the-badge&logo=php&logoColor=white)
+Acompanhar veículos exige registrar muita informação: quem usou, quando, com quantos quilômetros, quanto custou, o que venceu e o que precisa de manutenção. O MyCar centraliza esse registro para quatro públicos:
 
-**Backend** · [Frontend (React)](https://github.com/joaoalexandre2/mycar_frontend)
+| Perfil | Para quem | O que controla |
+|---|---|---|
+| `frota` | Empresas com veículos | Uso, motoristas, centros de custo, ocorrências, despesas e relatórios |
+| `oficina` | Oficinas mecânicas | Clientes, veículos, ordens de serviço e manutenções |
+| `pessoa` | Donos de carro | Valor, IPVA, licenciamento, seguro, abastecimento, documentos e fotos |
+| `estetica` | Estéticas automotivas | Pátio em etapas, serviços e pacotes, histórico por placa e financeiro |
 
-</div>
+Uma mesma conta pode ter mais de um MyCar, por exemplo oficina e frota. O MyCar principal fica nas colunas do usuário; os extras ficam na tabela `acessos`.
 
----
+## Status das funcionalidades
 
-## 🧩 Os produtos
+- **Pronto:** está na branch `main` e coberto por testes.
+- **Em desenvolvimento:** está em uma branch de trabalho, ainda não publicada na `main`.
+- **Parcial ou planejado:** existe só em parte, ou ainda não existe no código.
 
-Cada conta escolhe um perfil no cadastro (`POST /api/register` com `perfil`). Os dados de um perfil não se misturam com os de outro.
+### Frota (`frota`)
 
-### 🚚 MyCar Frota (`frota`)
+| Funcionalidade | Status |
+|---|---|
+| Cadastro de motoristas, com CNH, validade, centro de custo padrão e convite para acesso | Pronto |
+| Centros de custo, com histórico de trocas e motivo obrigatório | Pronto |
+| Uso do veículo (saída e chegada), com km, fotos do hodômetro e checklists | Pronto |
+| Leitura do km na foto do hodômetro | Pronto |
+| Pessoas e grupos, com papéis de administrador, gestor e motorista | Pronto |
+| Importação de viagens em CSV, conferida antes de gravar | Pronto |
+| Ocorrências, multas, despesas e relatórios (consumo, custos, vencimentos e outros) | Pronto |
+| Trilha de mudanças, com quem fez a alteração e o motivo | Pronto |
+| Origem e destino no uso | Em desenvolvimento |
+| Associação de caminhões e implementos | Em desenvolvimento |
+| Custo por viagem | Em desenvolvimento |
+| Controle próprio de pneus (hoje existe só como categoria de manutenção) | Parcial |
+| Utilitário como tipo de veículo | Planejado |
 
-Produto principal. Para empresas com veículos, do controle de reservas à prestação de contas:
+### Oficina, pessoa e estética
 
-- **Agenda de reservas:** quem usa cada veículo, quando e para quê, com aviso de conflito de horário.
-- **Saída e chegada:** registro do uso com km e foto do hodômetro, checklist de saída e de devolução.
-- **Motoristas:** cadastro com CNH e validade, centro de custo padrão e convite para acessar o sistema.
-- **Centros de custo:** cada uso sai em um centro, com histórico das trocas e motivo obrigatório.
-- **Pessoas e grupos:** papéis de administrador, gestor e motorista, e grupos que liberam menus e permissões extras.
-- **Importação de planilha:** histórico de viagens em CSV, conferido antes de gravar.
-- **Ocorrências, multas, financeiro e relatórios:** acompanhamento do que acontece com cada veículo.
-- **Trilha de mudanças:** correções e acessos ficam registrados com quem fez e o motivo.
+| Perfil | Funcionalidades | Status |
+|---|---|---|
+| Oficina | Clientes, veículos, ordens de serviço, manutenções e peças | Pronto |
+| Pessoa | Valor, IPVA, licenciamento, seguro, abastecimento, documentos, fotos e alertas por e-mail | Pronto |
+| Estética | Pátio em etapas, serviços e pacotes, histórico por placa e financeiro | Pronto |
 
-### 🛠️ MyCar Oficina (`oficina`)
+## Arquitetura
 
-Oficinas: clientes, veículos, ordens de serviço, manutenções e peças.
-
-### 🚗 MyCar Cuidados com seu carro (`pessoa`)
-
-Dono de carro: valor, IPVA, licenciamento, seguro, abastecimento, documentos e fotos.
-
-### ✨ MyCar Estética Automotiva (`estetica`)
-
-Estética automotiva: pátio em etapas, serviços e pacotes, histórico por placa e financeiro.
-
-Uma mesma conta pode ter mais de um MyCar (por exemplo, oficina e frota). O MyCar principal fica nas colunas do usuário; os extras ficam na tabela `acessos`.
-
-## 🧱 Como o isolamento funciona
-
-- **Oficina:** os dados ficam ligados a `oficina_id` (trait `PertenceAOficina`).
-- **Pessoa e frota:** os dados ficam ligados a `conta_id` (trait `PertenceAConta`).
-- Os models falham fechado: sem a conta ou a oficina atual, nada é retornado.
-- O middleware `perfil:...` responde `403` com mensagem clara quando a rota não é do perfil do usuário.
-- Na frota, o middleware `papel` (administrador, gestor) e `permissao` (grupos de usuários) restringem cada bloco de rotas.
-
-## 🔐 Autenticação
+- **Laravel 12** com API REST em `routes/api.php`.
+- **Controllers** finos por recurso, em `app/Http/Controllers`. Regras de cálculo e importação ficam em `app/Services`.
+- **Middlewares de acesso** por perfil, papel, permissão e menu (ver [Controle de acesso](#controle-de-acesso)).
+- **Models** com as traits `PertenceAOficina` e `PertenceAConta`, que isolam os dados de cada conta.
+- **Comandos agendados** para alertas e resumos por e-mail, em `app/Console/Commands`.
+- **Documentação OpenAPI** gerada com `l5-swagger`, disponível em `/api/docs`.
 
 ```mermaid
-sequenceDiagram
-    participant C as Cliente
-    participant A as API
-    C->>A: POST /api/login
-    A-->>C: token
-    C->>A: GET /api/me (com token)
-    A-->>C: 200 OK, com perfil e permissões
-    C->>A: POST /api/logout
-    A-->>C: token invalidado
+flowchart LR
+    F[Frontend React] -- "HTTP, cookie de sessão" --> A[API Laravel]
+    A --> D[(SQLite em desenvolvimento)]
+    A --> M[E-mail]
 ```
 
-- O cadastro envia um e-mail de confirmação; o login só funciona depois de confirmado.
-- Login e cadastro têm limite de tentativas (`throttle`).
-- Todas as rotas, exceto as de autenticação e cadastro, exigem o token no cabeçalho `Authorization: Bearer <token>`.
+## Tecnologias
 
-## 🛣️ Endpoints (visão geral)
+- PHP 8.2+, Laravel 12
+- SQLite (padrão em desenvolvimento; configurável por `DB_CONNECTION`)
+- PHPUnit (testes de feature), Laravel Pint (estilo)
+- Swagger/OpenAPI (`darkaonline/l5-swagger`)
+- GitHub Actions: CI com Pint e testes; deploy em produção após o CI passar na `main`
 
-A lista completa, com parâmetros e respostas, está na documentação Swagger em `/api/docs` (gerada a partir de `storage/api-docs/api-docs.json`).
+## Autenticação
+
+O login usa um token de sessão por aparelho:
+
+1. `POST /api/login` com `email` e `password`.
+2. A resposta traz os dados públicos do usuário no corpo e o **token no cookie `HttpOnly` `mycar_sessao`**. O token não aparece no corpo, para proteger contra acesso por JavaScript.
+3. Nas requisições seguintes, o navegador envia o cookie. Clientes que não são navegador podem enviar o mesmo token no cabeçalho `Authorization: Bearer <token>`.
+4. `POST /api/logout` encerra só a sessão deste aparelho. As outras continuam abertas.
+
+Outras regras:
+- O cadastro (`POST /api/register`) envia um e-mail de confirmação. O login só funciona depois de confirmar.
+- Limites de tentativas: login 10 por minuto; cadastro e recuperação de senha 5 por minuto.
+- Login social (Google e Facebook) existe nas rotas `/api/auth/social/...`.
+
+## Controle de acesso
+
+- **Perfil:** o middleware `perfil:...` responde `403` quando a rota não é do perfil da conta.
+- **Papel (frota):** `papel:administrador,gestor` restringe ações como cadastro de motoristas e centros de custo.
+- **Permissão (frota):** `permissao:...` libera blocos específicos para grupos de usuários (por exemplo `motoristas`, `centros_custo`, `usos_importar` e `usos_corrigir`).
+- **Menu:** `menu:...` exige que o menu esteja liberado para o grupo do usuário.
+- **Operador do sistema:** as rotas `/api/admin/...` exigem `auth.token` e `super.admin`.
+
+## Regras de negócio (exemplos verificados no código)
+
+- **Isolamento:** os dados de oficina ficam ligados a `oficina_id`; os de pessoa e frota, a `conta_id`. Sem a conta ou a oficina atual, nada é retornado.
+- **Motorista:** o uso valida CNH e impedimento do motorista.
+- **Centro de custo:** cada uso sai em um centro; trocar de centro exige motivo.
+- **Trilha de mudanças:** correções e acessos ficam registrados com quem fez e o motivo.
+- **Importação de viagens:** o CSV é conferido e só é gravado se passar na validação.
+
+## Integração com o frontend
+
+- O frontend envia as requisições com credenciais (`withCredentials`), para que o navegador mande o cookie de sessão.
+- Ao abrir, o frontend consulta `GET /api/me`, que devolve o perfil e as permissões da conta. A partir daí, as telas e os menus são montados.
+- Requisições que alteram dados precisam de CORS liberado para a origem do frontend (ver `.env.example`).
+
+## Banco de dados
+
+- **Padrão de desenvolvimento:** SQLite, em `database/database.sqlite`.
+- **Migrations:** em `database/migrations`, incluindo as da frota.
+- Os dados de cada perfil são separados por `conta_id` ou `oficina_id`, como descrito em [Regras de negócio](#regras-de-negócio-exemplos-verificados-no-código).
+
+> ⚠️ `php artisan migrate:fresh` apaga o banco. Não use em um banco com dados reais.
+
+## Endpoints
+
+A lista completa, com parâmetros e respostas, está no Swagger em `/api/docs`.
 
 | Grupo | Prefixo | Perfil |
 |---|---|---|
@@ -85,18 +128,43 @@ A lista completa, com parâmetros e respostas, está na documentação Swagger e
 | Oficina | `/api/clientes`, `/api/veiculos`, `/api/ordens-servico`, `/api/manutencoes`, `/api/oficina` | `oficina` |
 | Conta (veículos, despesas, documentos, fotos, abastecimento, seguros) | `/api/conta/...` | `pessoa`, `frota` |
 | Frota (usos, motoristas, centros de custo, pessoas, grupos) | `/api/conta/usos`, `/api/conta/motoristas`, `/api/conta/centros-custo`, `/api/conta/pessoas`, `/api/conta/grupos-usuarios` | `frota` |
+| Estética | `/api/estetica/...` | `estetica` |
 | FIPE | `/api/fipe/...` | todos |
-| Operador (contas e acessos) | `/api/admin/...` | operador do sistema |
+| Operador do sistema | `/api/admin/...` | operador |
 
-## 🚀 Começando
+### Exemplos
 
-### Pré-requisitos
+Login e chamada autenticada com `curl`, guardando o cookie em um arquivo:
 
-- PHP 8.2+
-- Composer
-- Node.js (para o build de assets)
+```bash
+# 1. Entrar (o token vai para o arquivo de cookies)
+curl -c cookies.txt -X POST http://localhost:8000/api/login \
+  -H "Accept: application/json" -H "Content-Type: application/json" \
+  -d '{"email": "voce@exemplo.com", "password": "sua-senha"}'
 
-### Instalação
+# 2. Consultar a conta logada, usando o cookie
+curl -b cookies.txt http://localhost:8000/api/me -H "Accept: application/json"
+```
+
+Cliente que não usa cookie, enviando o token diretamente:
+
+```bash
+curl http://localhost:8000/api/me \
+  -H "Accept: application/json" \
+  -H "Authorization: Bearer <token>"
+```
+
+Cadastro de uma conta do perfil frota:
+
+```bash
+curl -X POST http://localhost:8000/api/register \
+  -H "Accept: application/json" -H "Content-Type: application/json" \
+  -d '{"perfil": "frota", "name": "Maria", "email": "maria@exemplo.com", "password": "senha-forte-123", "password_confirmation": "senha-forte-123", "nome_frota": "Transportes Exemplo"}'
+```
+
+## Instalação
+
+Pré-requisitos: PHP 8.2+, Composer e Node.js.
 
 ```bash
 git clone https://github.com/joaoalexandre2/mycar.git
@@ -104,10 +172,10 @@ cd mycar
 composer setup
 ```
 
-O `setup` instala as dependências, cria o `.env`, gera a chave, roda as migrations e faz o build.
+`composer setup` instala as dependências, cria o `.env`, gera a chave, roda as migrations e faz o build dos assets.
 
 <details>
-<summary>Instalação manual</summary>
+<summary>Instalação passo a passo</summary>
 
 ```bash
 composer install
@@ -120,20 +188,18 @@ npm install
 
 </details>
 
-### Variáveis de ambiente
+## Variáveis de ambiente
 
-As principais estão em `.env.example`:
+As principais estão em `.env.example`.
 
 | Variável | Para que serve |
 |---|---|
 | `APP_URL` | Endereço público da API |
 | `FRONTEND_URL` | Endereço do frontend, usado nos links de e-mail |
-| `DB_CONNECTION` | Banco de dados (padrão: `sqlite` em desenvolvimento) |
+| `DB_CONNECTION` | Banco de dados (padrão em desenvolvimento: `sqlite`) |
 | `MAIL_MAILER` | Envio de e-mails (confirmação de cadastro, lembretes e resumos) |
 
-> ⚠️ Em ambiente de desenvolvimento, `php artisan migrate:fresh` apaga o banco. Não use em um banco com dados reais.
-
-### Executando
+## Execução local
 
 ```bash
 php artisan serve
@@ -145,19 +211,27 @@ A API fica em `http://localhost:8000/api`. Para subir servidor, fila, logs e Vit
 composer dev
 ```
 
-## 🧪 Testes
+## Testes
 
 ```bash
 composer test
 ```
 
-Os testes são de feature, rodam contra o banco de testes e cobrem os três perfis, o isolamento entre contas e as permissões da frota.
+A suíte tem 893 testes de feature, que rodam contra um banco de testes e cobrem os quatro perfis, o isolamento entre contas e as permissões da frota. O CI também roda o Pint:
 
-## 📚 Documentação
+```bash
+vendor/bin/pint --test
+```
 
-- Swagger (OpenAPI): `/api/docs` em um ambiente rodando.
+Resultado da última execução local: 893 testes aprovados (5670 asserções) e Pint sem erros.
 
-## 🖼️ Telas
+## Problemas técnicos conhecidos
+
+- **Comentário desatualizado:** o docblock de `RegisterController::store` fala em "três perfis", mas o código aceita quatro (`oficina`, `pessoa`, `frota` e `estetica`).
+- **Licença não incluída:** o `composer.json` declara MIT, mas o repositório não tem o arquivo `LICENSE`.
+- **Banco de desenvolvimento:** o padrão é SQLite. Em produção, a configuração deve ser revisada por quem faz o deploy.
+
+## Telas
 
 Prints de uma conta de demonstração, com dados de exemplo.
 
@@ -169,16 +243,6 @@ Prints de uma conta de demonstração, com dados de exemplo.
 | **Painel da frota** | **Login** |
 | ![Painel da frota](docs/screenshots/painel.jpg) | ![Login](docs/screenshots/login.png) |
 
-## 🔗 Frontend
-
-O front-end React está em [joaoalexandre2/mycar_frontend](https://github.com/joaoalexandre2/mycar_frontend). Ele tem as telas dos três perfis e lê o perfil em `/api/me` ao abrir.
-
-## 📄 Licença
-
-MIT
-
 ---
 
-<div align="center">
-Feito com ☕ por <a href="https://github.com/joaoalexandre2">João Alexandre</a>
-</div>
+Feito por [João Alexandre](https://github.com/joaoalexandre2).
