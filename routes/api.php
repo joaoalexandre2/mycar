@@ -31,6 +31,7 @@ use App\Http\Controllers\FotoVeiculoContaController;
 use App\Http\Controllers\GrupoUsuarioController;
 use App\Http\Controllers\HistoricoEsteticaController;
 use App\Http\Controllers\ImagemModeloController;
+use App\Http\Controllers\ImplementoController;
 use App\Http\Controllers\LeituraHodometroController;
 use App\Http\Controllers\ManutencaoController;
 use App\Http\Controllers\MeusMycarsController;
@@ -350,6 +351,16 @@ Route::middleware('auth.token')->group(function () {
         Route::post('/usos/{id}/checklist', [ChecklistUsoController::class, 'store']);
         // QR Code do veículo: quem escaneia vê as reservas de hoje
         Route::get('/qr/{token}', [QrVeiculoController::class, 'resolver']);
+    });
+
+    // Implementos (baú, carroceria...) presos a caminhões: a lista é livre; cadastrar é só de administrador e gestor.
+    Route::middleware('perfil:frota')->prefix('conta')->group(function () {
+        Route::get('/implementos', [ImplementoController::class, 'index']);
+        Route::middleware('papel:administrador,gestor')->group(function () {
+            Route::post('/implementos', [ImplementoController::class, 'store']);
+            Route::put('/implementos/{id}', [ImplementoController::class, 'update']);
+            Route::delete('/implementos/{id}', [ImplementoController::class, 'destroy']);
+        });
     });
 
     // QR, multas, alertas e painel: só administrador e gestor

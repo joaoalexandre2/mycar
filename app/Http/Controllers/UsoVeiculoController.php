@@ -171,7 +171,7 @@ class UsoVeiculoController extends Controller
 
         // Em andamento: o veículo e o início já aconteceram; só ajusta o resto.
         if ($uso->status === 'em_uso') {
-            $dados = array_intersect_key($dados, array_flip(['fim_previsto', 'finalidade', 'observacoes', 'motorista_id', 'centro_custo_id']));
+            $dados = array_intersect_key($dados, array_flip(['fim_previsto', 'finalidade', 'origem_local', 'destino_local', 'observacoes', 'motorista_id', 'centro_custo_id']));
             $dados += ['inicio_previsto' => $uso->inicio_previsto, 'veiculo_conta_id' => $uso->veiculo_conta_id];
         }
 
@@ -622,6 +622,8 @@ class UsoVeiculoController extends Controller
             'inicio_previsto' => ['required', 'date'],
             'fim_previsto' => ['required', 'date', 'after:inicio_previsto'],
             'finalidade' => ['nullable', 'string', 'max:160'],
+            'origem_local' => ['nullable', 'string', 'max:160'],
+            'destino_local' => ['nullable', 'string', 'max:160'],
             'observacoes' => ['nullable', 'string', 'max:2000'],
         ], [
             'fim_previsto.after' => 'O fim da reserva precisa ser depois do início.',
@@ -867,6 +869,8 @@ class UsoVeiculoController extends Controller
             'inicio_previsto' => FusoDaFrota::saida($uso->inicio_previsto),
             'fim_previsto' => FusoDaFrota::saida($uso->fim_previsto),
             'finalidade' => $uso->finalidade,
+            'origem_local' => $uso->origem_local,
+            'destino_local' => $uso->destino_local,
             'status' => $uso->status,
             'km_saida' => $uso->km_saida,
             'km_chegada' => $uso->km_chegada,

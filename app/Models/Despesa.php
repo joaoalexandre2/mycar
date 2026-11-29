@@ -16,6 +16,7 @@ class Despesa extends Model
     protected $fillable = [
         'categoria_id',
         'veiculo_conta_id',
+        'uso_veiculo_id',
         'motorista_id',
         'centro_custo_id',
         'data',

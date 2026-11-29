@@ -41,6 +41,8 @@ class UsoVeiculo extends Model
         'inicio_previsto',
         'fim_previsto',
         'finalidade',
+        'origem_local',
+        'destino_local',
         'status',
         'km_saida',
         'km_chegada',

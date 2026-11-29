@@ -40,6 +40,7 @@ class RelatoriosDaFrota
         'vencimentos' => ['nome' => 'Vencimentos de documentos', 'descricao' => 'Documentos e apólices com data de vencimento.'],
         'ocorrencias' => ['nome' => 'Ocorrências e avarias', 'descricao' => 'Acidentes, avarias e problemas, com prejuízo e gasto.'],
         'centros' => ['nome' => 'Utilização por centro de custo', 'descricao' => 'Usos e tempo por centro de custo.'],
+        'viagens' => ['nome' => 'Custo por viagem', 'descricao' => 'Viagens concluídas, com km e as despesas ligadas a cada uma.'],
     ];
 
     public function existe(string $tipo): bool
@@ -465,6 +466,39 @@ class RelatoriosDaFrota
             ['chave' => 'usos', 'rotulo' => 'Usos', 'formato' => 'inteiro'],
             ['chave' => 'horas_em_uso', 'rotulo' => 'Horas em uso', 'formato' => 'numero'],
             ['chave' => 'km_rodados', 'rotulo' => 'Km rodados', 'formato' => 'inteiro'],
+        ], $linhas];
+    }
+
+    /** @return array{0: list<array{chave: string, rotulo: string, formato: string}>, 1: Collection} */
+    private function relatorioViagens(array $f, bool $gerencia): array
+    {
+        $usos = $this->usosConcluidos($f)->with(['veiculo', 'motorista'])->orderBy('saida_em')->get();
+
+        // Despesas ligadas à viagem, somadas por uso (uma consulta só, sem N+1).
+        $despesasPorUso = Despesa::query()
+            ->whereIn('uso_veiculo_id', $usos->pluck('id'))
+            ->selectRaw('uso_veiculo_id, SUM(valor) as total')
+            ->groupBy('uso_veiculo_id')
+            ->pluck('total', 'uso_veiculo_id');
+
+        $linhas = $usos->map(fn (UsoVeiculo $u) => [
+            'saida' => $u->saida_em?->format('d/m/Y H:i'),
+            'veiculo' => $this->nomeDoVeiculo($u->veiculo),
+            'motorista' => $u->motorista?->nome,
+            'origem' => $u->origem_local,
+            'destino' => $u->destino_local,
+            'km_rodados' => $this->kmDoUso($u),
+            'despesas' => round((float) ($despesasPorUso[$u->id] ?? 0), 2),
+        ]);
+
+        return [[
+            ['chave' => 'saida', 'rotulo' => 'Saída', 'formato' => 'texto'],
+            ['chave' => 'veiculo', 'rotulo' => 'Veículo', 'formato' => 'texto'],
+            ['chave' => 'motorista', 'rotulo' => 'Motorista', 'formato' => 'texto'],
+            ['chave' => 'origem', 'rotulo' => 'Origem', 'formato' => 'texto'],
+            ['chave' => 'destino', 'rotulo' => 'Destino', 'formato' => 'texto'],
+            ['chave' => 'km_rodados', 'rotulo' => 'Km rodados', 'formato' => 'inteiro'],
+            ['chave' => 'despesas', 'rotulo' => 'Despesas da viagem', 'formato' => 'moeda'],
         ], $linhas];
     }
 

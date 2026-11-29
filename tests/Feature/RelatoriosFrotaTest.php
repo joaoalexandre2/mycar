@@ -65,11 +65,45 @@ class RelatoriosFrotaTest extends TestCase
         ], $extra));
     }
 
-    public function test_catalogo_lista_os_doze_relatorios_e_nao_aparece_para_motorista(): void
+    public function test_custo_por_viagem_soma_so_as_despesas_ligadas_a_ela(): void
+    {
+        $viagem = $this->uso(['origem_local' => 'Galpão Norte', 'destino_local' => 'Cliente Sul', 'km_saida' => 1000, 'km_chegada' => 1100]);
+        $outraViagem = $this->uso(['saida_em' => '2026-03-06 08:00:00', 'chegada_em' => '2026-03-06 09:00:00']);
+
+        CategoriaDespesa::garantirPadroes();
+        $categoriaId = CategoriaDespesa::query()->value('id');
+
+        $this->postJson('/api/conta/despesas/avulsas', [
+            'categoria_id' => $categoriaId,
+            'uso_veiculo_id' => $viagem->id,
+            'data' => '2026-03-05',
+            'valor' => 35.50,
+            'descricao' => 'Pedágio',
+        ], $this->headers)->assertStatus(201);
+
+        $this->postJson('/api/conta/despesas/avulsas', [
+            'categoria_id' => $categoriaId,
+            'data' => '2026-03-06',
+            'valor' => 80,
+        ], $this->headers)->assertStatus(201);
+
+        $linhas = $this->getJson('/api/conta/relatorios/viagens?de=2026-03-01&ate=2026-03-31', $this->headers)
+            ->assertOk()
+            ->json('linhas');
+
+        $this->assertCount(2, $linhas);
+        $porId = collect($linhas)->keyBy('origem');
+        $this->assertSame(35.5, (float) $porId['Galpão Norte']['despesas']);
+        $this->assertSame(100, $porId['Galpão Norte']['km_rodados']);
+        $this->assertSame('Cliente Sul', $porId['Galpão Norte']['destino']);
+        $this->assertSame(0.0, (float) $porId[null]['despesas']);
+    }
+
+    public function test_catalogo_lista_os_treze_relatorios_e_nao_aparece_para_motorista(): void
     {
         $this->getJson('/api/conta/relatorios', $this->headers)
             ->assertOk()
-            ->assertJsonCount(12);
+            ->assertJsonCount(13);
 
         [$usuario, $headersMotorista] = $this->autenticarConta('frota', $this->conta);
         $usuario->forceFill(['papel_frota' => 'motorista'])->save();
