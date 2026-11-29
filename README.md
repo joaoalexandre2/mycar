@@ -4,6 +4,14 @@ API REST em Laravel 12 para gestão de veículos. Um único backend atende quatr
 
 O frontend em React fica em [joaoalexandre2/mycar_frontend](https://github.com/joaoalexandre2/mycar_frontend).
 
+## Demonstração
+
+Um passeio pela área de frota: início, veículos, agenda, motoristas, painel, ocorrências e relatórios.
+
+![Demonstração da área de frota do MyCar](docs/demo-frota.gif)
+
+A gravação foi feita com o sistema rodando localmente, com uma empresa fictícia ("Transportes Exemplo") criada só para isso. Nomes, placas e números de CNH são inventados.
+
 ## Problema e público-alvo
 
 Acompanhar veículos exige registrar muita informação: quem usou, quando, com quantos quilômetros, quanto custou, o que venceu e o que precisa de manutenção. O MyCar centraliza esse registro para quatro públicos:
@@ -232,15 +240,17 @@ Resultado da última execução local: 893 testes aprovados (5670 asserções) e
 
 ## Telas
 
-Prints de uma conta de demonstração, com dados de exemplo.
+Prints da mesma empresa fictícia da demonstração, com dados de exemplo.
 
-| Início (frota) | Veículos da frota |
+| Painel da frota | Agenda de veículos |
 |---|---|
-| ![Início](docs/screenshots/inicio.jpg) | ![Veículos da frota](docs/screenshots/veiculos.jpg) |
-| **Agenda de veículos** | **Motoristas e centros de custo** |
-| ![Agenda](docs/screenshots/agenda.jpg) | ![Motoristas e centros](docs/screenshots/motoristas.jpg) |
-| **Painel da frota** | **Login** |
-| ![Painel da frota](docs/screenshots/painel.jpg) | ![Login](docs/screenshots/login.png) |
+| ![Painel da frota, com alertas e uso de cada veículo](docs/screenshots/painel.png) | ![Agenda com usos concluídos, em andamento e agendados](docs/screenshots/agenda.png) |
+| **Ocorrências** | **Relatórios** |
+| ![Ocorrências registradas, com tipo, status e prejuízo estimado](docs/screenshots/ocorrencias.png) | ![Relatório de utilização dos veículos](docs/screenshots/relatorios.png) |
+| **Veículos da frota** | **Motoristas e centros de custo** |
+| ![Veículos da frota](docs/screenshots/veiculos.png) | ![Motoristas, com alerta de CNH perto de vencer](docs/screenshots/motoristas.png) |
+| **Início (frota)** | **Login** |
+| ![Início da frota, com consumo médio e gastos do mês](docs/screenshots/inicio.png) | ![Login](docs/screenshots/login.png) |
 
 ---
 
