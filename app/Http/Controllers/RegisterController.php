@@ -20,9 +20,9 @@ class RegisterController extends Controller
      * Cria a conta e o usuário dela, e envia o e-mail de confirmação. O login
      * só funciona depois que o e-mail é confirmado.
      *
-     * Três perfis: "oficina" (cria a oficina, é o padrão e o que o cadastro
-     * sempre fez), "pessoa" (Cuidados com seu carro) e "frota" (cria uma conta
-     * com o nome da empresa).
+     * Quatro perfis: "oficina" (cria a oficina, é o padrão e o que o cadastro
+     * sempre fez), "pessoa" (Cuidados com seu carro), "frota" (cria uma conta
+     * com o nome da empresa) e "estetica" (cria uma conta com o nome da estética).
      */
     public function store(Request $request)
     {
