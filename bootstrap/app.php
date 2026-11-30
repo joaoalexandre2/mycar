@@ -21,6 +21,7 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Exceptions\BackedEnumCaseNotFoundException;
 use Illuminate\Routing\Exceptions\InvalidSignatureException;
 use Illuminate\Session\TokenMismatchException;
+use Sentry\Laravel\Integration;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -43,6 +44,10 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // Envia ao Sentry as exceções não tratadas e as passadas a report().
+        // Sem SENTRY_LARAVEL_DSN no .env, não envia nada.
+        Integration::handles($exceptions);
+
         // O frontend mostra o "message" que a API devolve. Os erros que o próprio
         // framework monta saem em inglês e às vezes com detalhe interno ("No query
         // results for model [App\Models\...]", "The route ... could not be found.").

@@ -9,6 +9,9 @@ Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
 
+// Fila parada (worker caído): reporta ao log e ao Sentry.
+Schedule::command('fila:verificar')->everyTenMinutes()->withoutOverlapping();
+
 Schedule::command('manutencoes:alertar')->daily();
 Schedule::command('veiculos:alertar-licenciamento')->daily();
 Schedule::command('veiculos:alertar-ipva')->daily();
