@@ -54,6 +54,17 @@ use Illuminate\Support\Facades\Route;
 // Autenticação
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
 
+// Healthcheck usado pelo deploy (scripts/deploy.sh): confirma que a app responde e que o banco está acessível.
+Route::get('/health', function () {
+    try {
+        \Illuminate\Support\Facades\DB::select('select 1');
+
+        return response()->json(['status' => 'ok']);
+    } catch (\Throwable) {
+        return response()->json(['status' => 'erro', 'motivo' => 'banco'], 503);
+    }
+})->name('health');
+
 // Login com Google/Facebook: o redirect devolve a URL do provedor; o callback
 // volta para o frontend com um código de uso único, trocado por token.
 Route::get('/auth/{provedor}/redirect', [SocialAuthController::class, 'redirecionar'])
