@@ -12,7 +12,7 @@
 #      O banco NÃO é restaurado sozinho (isso apagaria o que foi gravado depois do backup).
 #
 # Variável opcional: HEALTH_URL (padrão: $APP_URL/api/health).
-# Variável opcional: BACKUPS_MANTER (quantos dumps guardar, padrão 10).
+# O backup (local e cópia externa) é feito por scripts/backup.sh; veja as variáveis lá.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -21,27 +21,21 @@ set -a
 . ./.env
 set +a
 
-DIR_BACKUP="storage/app/backups"
-BACKUPS_MANTER="${BACKUPS_MANTER:-10}"
 HEALTH_URL="${HEALTH_URL:-${APP_URL%/}/api/health}"
 ANTERIOR="$(git rev-parse HEAD)"
 
-if [ "${DB_CONNECTION:-}" != "mysql" ]; then
-  echo "Deploy recusado: o backup automático só cobre MySQL (DB_CONNECTION=${DB_CONNECTION:-vazio})."
+# 1. Backup antes de qualquer mudança. Se falhar aqui, nada foi alterado no servidor.
+#    Código 3 = backup local válido, só a cópia externa falhou: avisa e segue.
+set +e
+BACKUP="$(bash scripts/backup.sh pre-deploy)"
+status_backup=$?
+set -e
+if [ "$status_backup" -eq 3 ]; then
+  echo "AVISO: cópia externa do backup falhou. Seguindo com o backup local: $BACKUP"
+elif [ "$status_backup" -ne 0 ] || [ -z "$BACKUP" ]; then
+  echo "Deploy abortado: o backup falhou (código $status_backup). Nada foi alterado."
   exit 1
 fi
-
-# 1. Backup antes de qualquer mudança. Se falhar aqui, nada foi alterado no servidor.
-mkdir -p "$DIR_BACKUP"
-BACKUP="$DIR_BACKUP/pre-deploy-$(date +%Y%m%d-%H%M%S)-${ANTERIOR:0:7}.sql.gz"
-echo "Gerando backup em $BACKUP"
-# MYSQL_PWD em vez de -p na linha de comando: a senha não aparece na lista de processos.
-MYSQL_PWD="$DB_PASSWORD" mysqldump --no-tablespaces -h "$DB_HOST" -u "$DB_USERNAME" "$DB_DATABASE" | gzip > "$BACKUP"
-gzip -t "$BACKUP"
-echo "Backup válido."
-
-# Mantém só os backups mais recentes.
-ls -1t "$DIR_BACKUP"/pre-deploy-*.sql.gz 2>/dev/null | tail -n +"$((BACKUPS_MANTER + 1))" | xargs -r rm --
 
 reverter() {
   trap - ERR
