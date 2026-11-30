@@ -55,6 +55,7 @@ use App\Http\Controllers\UsoVeiculoController;
 use App\Http\Controllers\UsoVeiculoImportController;
 use App\Http\Controllers\VeiculoController;
 use App\Http\Controllers\VeiculoPecaController;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 
 // Autenticação
@@ -63,10 +64,10 @@ Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10
 // Healthcheck usado pelo deploy (scripts/deploy.sh): confirma que a app responde e que o banco está acessível.
 Route::get('/health', function () {
     try {
-        \Illuminate\Support\Facades\DB::select('select 1');
+        DB::select('select 1');
 
         return response()->json(['status' => 'ok']);
-    } catch (\Throwable) {
+    } catch (Throwable) {
         return response()->json(['status' => 'erro', 'motivo' => 'banco'], 503);
     }
 })->name('health');
