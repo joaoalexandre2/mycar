@@ -136,8 +136,25 @@ Depois da restauração de teste, confira:
 
 Só então decida se a restauração em produção é necessária.
 
+### Teste local com Docker (Windows)
+
+Um MySQL 8 descartável, sem instalar nada além do Docker Desktop. O dump é copiado para dentro do contêiner e descompactado lá: no PowerShell, um pipe (`|`) ou `>` com o binário regrava o conteúdo e corrompe o arquivo.
+
+```powershell
+docker run -d --name mycar-restore -e MYSQL_ROOT_PASSWORD=teste -e MYSQL_DATABASE=restore mysql:8
+docker cp "$HOME\NOME.sql.gz" mycar-restore:/tmp/b.sql.gz
+# espere uns 20 segundos o MySQL subir
+docker exec mycar-restore sh -c "gunzip -c /tmp/b.sql.gz | mysql -uroot -pteste restore"
+docker exec mycar-restore mysql -uroot -pteste restore -e "select count(*) from usos_veiculo; select count(*) from veiculos_conta;"
+docker rm -f mycar-restore
+```
+
+Antes de restaurar, confira o tamanho e o `gzip -t` do arquivo: um dump de 0 bytes passa despercebido até a hora em que é preciso.
+
 ## Estado atual
 
 - Backup antes do deploy funcionando em produção desde 2026-11-30 (dump `pre-deploy-20261130-185954-af96ab8.sql.gz`, gzip íntegro).
 - **Cópia externa:** script pronto; falta configurar rclone, bucket, `.env` e cron no servidor (passos acima).
-- **Teste de restauração ainda não feito.** Depende de um MySQL local (Docker Desktop) ou de um banco de homologação. Enquanto isso, o procedimento de restauração não está provado.
+- **Teste de restauração feito em 2026-12-05**, com o procedimento acima (MySQL 8 em Docker), usando o dump de produção `backup-antes-fuso.sql.gz` (2026-11-02, 61 KB). Import sem erros: 51 tabelas, 71 migrations, `users` 18, `veiculos_conta` 23, `abastecimentos` 5, `usos_veiculo` 3, `multas` 0. Ainda não conferido: a aplicação subindo apontada para o banco restaurado.
+- **Arquivo inválido encontrado:** `backup-2026-11-02-pre-fase6.sql.gz` tem 0 bytes (dump vazio). Não serve para restaurar; pode ser apagado.
+- Os dumps de antes de 2026-11-30 são cópias manuais e não seguem a nomenclatura do `scripts/backup.sh`.
