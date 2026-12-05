@@ -13,7 +13,8 @@ return [
 
     'allowed_origins_patterns' => [],
     'allowed_headers' => ['*'],
-    'exposed_headers' => [],
+    // O frontend lê o id da requisição para mostrar e reportar junto com o erro.
+    'exposed_headers' => ['X-Request-Id'],
     'max_age' => 0,
     // O navegador envia o cookie da sessão: só origens listadas em allowed_origins recebem.
     'supports_credentials' => true,

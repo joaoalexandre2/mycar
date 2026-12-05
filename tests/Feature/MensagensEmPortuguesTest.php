@@ -181,6 +181,10 @@ class MensagensEmPortuguesTest extends TestCase
 
     public function test_404_de_registro_inexistente_nao_mostra_a_classe_do_model(): void
     {
+        // Como em produção: com debug ligado a resposta traz o trace inteiro,
+        // que cita as classes do app (middlewares globais incluídos) por natureza.
+        config(['app.debug' => false]);
+
         Route::get('/api/_teste/sem-registro', fn () => throw (new ModelNotFoundException)->setModel(Motorista::class, [5]));
 
         $resposta = $this->getJson('/api/_teste/sem-registro')

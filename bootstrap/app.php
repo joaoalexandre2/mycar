@@ -5,6 +5,7 @@ use App\Http\Middleware\ExigeMenu;
 use App\Http\Middleware\ExigePapel;
 use App\Http\Middleware\ExigePerfil;
 use App\Http\Middleware\ExigePermissao;
+use App\Http\Middleware\IdDaRequisicao;
 use App\Http\Middleware\SomenteSuperAdmin;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
@@ -34,6 +35,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Primeiro de todos: o id vale para tudo o que a requisição registrar.
+        $middleware->prepend(IdDaRequisicao::class);
+
         $middleware->alias([
             'auth.token' => AuthenticateToken::class,
             'super.admin' => SomenteSuperAdmin::class,
