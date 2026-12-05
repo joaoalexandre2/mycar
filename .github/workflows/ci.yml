@@ -45,6 +45,16 @@ jobs:
       - name: Estilo (Pint)
         run: vendor/bin/pint --test
 
+      # O api-docs.json é o contrato que o frontend lê. Ele precisa bater com as
+      # anotações de app/OpenApi; o CoberturaOpenApiTest confere que toda rota está nele.
+      - name: Documentação da API em dia
+        run: |
+          php artisan l5-swagger:generate
+          if ! git diff --exit-code --stat storage/api-docs/api-docs.json; then
+            echo "::error::storage/api-docs/api-docs.json desatualizado. Rode 'php artisan l5-swagger:generate' e commite o arquivo."
+            exit 1
+          fi
+
       - name: Testes
         run: php artisan test
 
