@@ -16,6 +16,9 @@ class OcorrenciaFoto extends Model
 
     protected $table = 'ocorrencia_fotos';
 
+    // Caminho interno do arquivo não sai na API: a foto vai por URL assinada.
+    protected $hidden = ['caminho'];
+
     protected $fillable = ['ocorrencia_id', 'momento', 'caminho'];
 
     public function ocorrencia(): BelongsTo
