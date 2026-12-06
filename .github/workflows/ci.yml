@@ -45,6 +45,11 @@ jobs:
       - name: Estilo (Pint)
         run: vendor/bin/pint --test
 
+      # Análise estática (Larastan). Os problemas antigos ficam em
+      # phpstan-baseline.neon; falha só com problema novo.
+      - name: Análise estática (Larastan)
+        run: vendor/bin/phpstan analyse --memory-limit=1G --no-progress
+
       # O api-docs.json é o contrato que o frontend lê. Ele precisa bater com as
       # anotações de app/OpenApi; o CoberturaOpenApiTest confere que toda rota está nele.
       - name: Documentação da API em dia

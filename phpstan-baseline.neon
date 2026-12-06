@@ -1,0 +1,1171 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$cliente\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Console/Commands/EnviarAlertasManutencao.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Collection\<int, Illuminate\\Database\\Eloquent\\Model\>\|Illuminate\\Database\\Eloquent\\Model\:\:\$comprovante_caminho\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/AbastecimentoController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Collection\<int, Illuminate\\Database\\Eloquent\\Model\>\|Illuminate\\Database\\Eloquent\\Model\:\:\$hodometro_caminho\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/AbastecimentoController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$km\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/AbastecimentoController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: array\{id\?\: int\<0, max\>, conta_id\?\: int\<0, max\>, veiculo_conta_id\?\: int\<0, max\>, data\?\: string, km\?\: int\<0, max\>, litros\?\: numeric\-string, valor_total\?\: numeric\-string, tanque_cheio\?\: bool, combustivel\?\: string\|null, posto\?\: string\|null, created_at\?\: string\|null, updated_at\?\: string\|null, motorista_id\?\: int\<0, max\>\|null, hora\?\: string\|null, justificativa\?\: string\|null, alertas\?\: array\|null, comprovante_url\?\: string\|null, hodometro_url\?\: string\|null, preco_litro\: mixed, consumo_km_l\: mixed, custo_por_km\: mixed, \.\.\.\<string, mixed\>\}, Closure\(App\\Models\\Abastecimento\)\: array\{id\?\: int\<0, max\>, conta_id\?\: int\<0, max\>, veiculo_conta_id\?\: int\<0, max\>, data\?\: string, km\?\: int\<0, max\>, litros\?\: numeric\-string, valor_total\?\: numeric\-string, tanque_cheio\?\: bool, combustivel\?\: string\|null, posto\?\: string\|null, created_at\?\: string\|null, updated_at\?\: string\|null, motorista_id\?\: int\<0, max\>\|null, hora\?\: string\|null, justificativa\?\: string\|null, alertas\?\: array\|null, comprovante_url\?\: string\|null, hodometro_url\?\: string\|null, preco_litro\: mixed, consumo_km_l\: mixed, custo_por_km\: mixed, \.\.\.\<string, mixed\>\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/AbastecimentoController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:sortByDesc\(\) expects array\<array\{string, string\}\|\(callable\(Illuminate\\Database\\Eloquent\\Model, Illuminate\\Database\\Eloquent\\Model\)\: mixed\)\|\(callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: mixed\)\|string\>\|\(callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: mixed\)\|string, Closure\(App\\Models\\Abastecimento\)\: non\-falsy\-string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/AbastecimentoController.php
+
+		-
+			message: '#^Parameter \#1 \$registro of method App\\Http\\Controllers\\AbastecimentoController\:\:guardarFoto\(\) expects App\\Models\\Abastecimento, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Http/Controllers/AbastecimentoController.php
+
+		-
+			message: '#^Parameter \#2 \$registro of method App\\Http\\Controllers\\AbastecimentoController\:\:alertaDeConsumo\(\) expects App\\Models\\Abastecimento, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/AbastecimentoController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/AcessosFrotaController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\AcessoFrotaEvento\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/AcessosFrotaController.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type Carbon\\Carbon\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/AcessosFrotaController.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 3
+			path: app/Http/Controllers/AtendimentoEsteticaController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: array\{id\: int\<0, max\>, momento\: string, url\: string\}, Closure\(App\\Models\\FotoEstetica\)\: array\{id\: int\<0, max\>, momento\: string, url\: string\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/AtendimentoEsteticaController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: array\{nome\: string, preco\: float\}, Closure\(App\\Models\\AtendimentoServicoEstetica\)\: array\{nome\: string, preco\: float\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/AtendimentoEsteticaController.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type string\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/AtendimentoEsteticaController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: array\{id\: int\<0, max\>, nome\: string\}, Closure\(App\\Models\\ServicoEstetica\)\: array\{id\: int\<0, max\>, nome\: string\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/CatalogoEsteticaController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: array\{chave\: string, rotulo\: string, obrigatorio\: bool\}, Closure\(App\\Models\\ChecklistModeloItem\)\: array\{chave\: string, rotulo\: string, obrigatorio\: bool\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/ChecklistModeloController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$chave\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/ChecklistUsoController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/ChecklistUsoController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nome\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/ChecklistUsoController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$obrigatorio\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/ChecklistUsoController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$rotulo\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/ChecklistUsoController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/ChecklistUsoController.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type Carbon\\Carbon\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/ChecklistUsoController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/ChecklistUsoController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>rotulo" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/ChecklistUsoController.php
+
+		-
+			message: '#^Parameter \#1 \$codigo of method App\\Http\\Controllers\\CodigoPecaController\:\:formatar\(\) expects App\\Models\\CodigoPeca, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/CodigoPecaController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$lembretes_email\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/ContaController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nome\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/ContaController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$tipo\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/ContaController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$valor_anual\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/ContaController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$vigencia_fim\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/ContaController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: array\{id\: int\<0, max\>, data\: string, km\: int\<0, max\>, litros\: float, valor_total\: float, tanque_cheio\: bool\}, Closure\(App\\Models\\Abastecimento\)\: array\{id\: int\<0, max\>, data\: string, km\: int\<0, max\>, litros\: float, valor_total\: float, tanque_cheio\: bool\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/ContaController.php
+
+		-
+			message: '#^PHPDoc tag @return with type array\<string, mixed\> is incompatible with native type string\.$#'
+			identifier: return.phpDocType
+			count: 1
+			path: app/Http/Controllers/ContaVeiculoController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$apelido\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/DespesaAvulsaController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 4
+			path: app/Http/Controllers/DespesaAvulsaController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$marca\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/DespesaAvulsaController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$modelo\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/DespesaAvulsaController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nome\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Http/Controllers/DespesaAvulsaController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$placa\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/DespesaAvulsaController.php
+
+		-
+			message: '#^Cannot call method toDateString\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/DespesaAvulsaController.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type string\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/DespesaAvulsaController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: array\{id\?\: int\<0, max\>, conta_id\?\: int\<0, max\>, veiculo_conta_id\?\: int\<0, max\>, tipo\?\: string, titulo\?\: string\|null, vencimento\?\: string\|null, observacoes\?\: string\|null, created_at\?\: string\|null, updated_at\?\: string\|null, rotulo\?\: string, dias_para_vencer\: mixed, situacao\: mixed, \.\.\.\<string, mixed\>\}, Closure\(App\\Models\\Documento\)\: array\{id\?\: int\<0, max\>, conta_id\?\: int\<0, max\>, veiculo_conta_id\?\: int\<0, max\>, tipo\?\: string, titulo\?\: string\|null, vencimento\?\: string\|null, observacoes\?\: string\|null, created_at\?\: string\|null, updated_at\?\: string\|null, rotulo\?\: string, dias_para_vencer\: mixed, situacao\: mixed, \.\.\.\<string, mixed\>\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/DocumentoController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\VeiculoConta\:\:\$ano_fabricacao\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/FichaTecnicaContaController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: array\{id\: int\<0, max\>, legenda\: string\|null, criada_em\: string\|null, capa\: bool, url\: string, url_miniatura\: string\}, Closure\(App\\Models\\FotoVeiculoConta\)\: array\{id\: int\<0, max\>, legenda\: string\|null, criada_em\: string\|null, capa\: bool, url\: string, url_miniatura\: string\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/FotoVeiculoContaController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$email\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/GrupoUsuarioController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/GrupoUsuarioController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/GrupoUsuarioController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/GrupoUsuarioController.php
+
+		-
+			message: '#^Parameter \#2 \$permissoes of method App\\Http\\Controllers\\GrupoUsuarioController\:\:podeConceder\(\) expects array, string given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Http/Controllers/GrupoUsuarioController.php
+
+		-
+			message: '#^Cannot call method copy\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/HistoricoEsteticaController.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Http/Controllers/HistoricoEsteticaController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\AtendimentoEstetica\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/HistoricoEsteticaController.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type string\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/HistoricoEsteticaController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/MeusMycarsController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$perfil\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/MeusMycarsController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:nome\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/MeusMycarsController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$apelido\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/MultaController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Http/Controllers/MultaController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$marca\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/MultaController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$modelo\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/MultaController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nome\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/MultaController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$placa\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/MultaController.php
+
+		-
+			message: '#^Parameter \#1 \$valor of static method App\\Support\\FusoDaFrota\:\:saida\(\) expects DateTimeInterface\|null, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/MultaController.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type Carbon\\Carbon\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Http/Controllers/MultaController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$caminho\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/OcorrenciaController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$gasto\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/OcorrenciaController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/OcorrenciaController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nome\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/OcorrenciaController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$placa\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/OcorrenciaController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$prejuizo\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/OcorrenciaController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: array\{id\: int\<0, max\>, momento\: string, url\: string\}, Closure\(App\\Models\\OcorrenciaFoto\)\: array\{id\: int\<0, max\>, momento\: string, url\: string\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/OcorrenciaController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: array, Closure\(App\\Models\\Ocorrencia\)\: array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/OcorrenciaController.php
+
+		-
+			message: '#^Parameter \#1 \$valor of static method App\\Support\\FusoDaFrota\:\:saida\(\) expects DateTimeInterface\|null, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/OcorrenciaController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/OcorrenciaController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/OcorrenciaFotoController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Multa\:\:\$quantidade\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/PainelFrotaController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$placa\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/PainelFrotaController.php
+
+		-
+			message: '#^Cannot call method toDateString\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Http/Controllers/PainelFrotaController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Motorista\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/PainelFrotaController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Ocorrencia\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/PainelFrotaController.php
+
+		-
+			message: '#^Parameter \#1 \$valor of static method App\\Support\\FusoDaFrota\:\:saida\(\) expects DateTimeInterface\|null, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/PainelFrotaController.php
+
+		-
+			message: '#^Parameter \#1 \$value of function collect expects Illuminate\\Contracts\\Support\\Arrayable\<\(int\|string\), mixed\>\|iterable\<\(int\|string\), mixed\>\|null, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/PainelFrotaController.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type Carbon\\Carbon\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/PainelFrotaController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nome\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/QrVeiculoController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\UsoVeiculo\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/QrVeiculoController.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type Carbon\\Carbon\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Http/Controllers/QrVeiculoController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/QrVeiculoController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: array\{id\: int\<0, max\>, tipo\: string, valor_anual\: float, vigencia_fim\: string\|null\}, Closure\(App\\Models\\Seguro\)\: array\{id\: int\<0, max\>, tipo\: string, valor_anual\: float, vigencia_fim\: string\|null\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/SeguroController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: array\{id\?\: int\<0, max\>, conta_id\?\: int\<0, max\>, veiculo_conta_id\?\: int\<0, max\>, tipo\?\: string, seguradora\?\: string, valor_anual\?\: numeric\-string, franquia\?\: numeric\-string\|null, vigencia_fim\?\: string\|null, observacoes\?\: string\|null, created_at\?\: string\|null, updated_at\?\: string\|null, valor_mensal\: mixed, vs_referencia_pct\: mixed, economia_vs_apolice\: mixed, \.\.\.\<string, mixed\>\}, Closure\(App\\Models\\Seguro\)\: array\{id\?\: int\<0, max\>, conta_id\?\: int\<0, max\>, veiculo_conta_id\?\: int\<0, max\>, tipo\?\: string, seguradora\?\: string, valor_anual\?\: numeric\-string, franquia\?\: numeric\-string\|null, vigencia_fim\?\: string\|null, observacoes\?\: string\|null, created_at\?\: string\|null, updated_at\?\: string\|null, valor_mensal\: mixed, vs_referencia_pct\: mixed, economia_vs_apolice\: mixed, \.\.\.\<string, mixed\>\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/SeguroController.php
+
+		-
+			message: '#^Parameter \#1 \$key of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:contains\(\) expects \(callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: bool\)\|Illuminate\\Database\\Eloquent\\Model\|int\|string, Closure\(App\\Models\\Seguro\)\: bool given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/SeguroController.php
+
+		-
+			message: '#^Parameter \#1 \$seguros of method App\\Services\\ComparadorSeguro\:\:comparar\(\) expects Illuminate\\Support\\Collection\<int, array\{id\: int, tipo\: string, valor_anual\: float\}\>, Illuminate\\Support\\Collection\<int, array\{id\: int, tipo\: string, valor_anual\: float, vigencia_fim\: string\|null\}\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/SeguroController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$veiculo_conta_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/ServicoController.php
+
+		-
+			message: '#^Constant App\\Http\\Controllers\\ServicoController\:\:MIMES is unused\.$#'
+			identifier: classConstant.unused
+			count: 1
+			path: app/Http/Controllers/ServicoController.php
+
+		-
+			message: '#^Call to an undefined method Laravel\\Socialite\\Contracts\\Provider\:\:stateless\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: app/Http/Controllers/SocialAuthController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\SocialAuthController\:\:encontrarOuCriar\(\) should return App\\Models\\User but returns Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Http/Controllers/SocialAuthController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$email\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/SugestaoController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/SugestaoController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: array\{id\: int\<0, max\>, url\: string\}, Closure\(App\\Models\\SugestaoAnexo\)\: array\{id\: int\<0, max\>, url\: string\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/SugestaoController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$apelido\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/UsoVeiculoController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$ativo\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/UsoVeiculoController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/UsoVeiculoController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$km_atual\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/UsoVeiculoController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$marca\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/UsoVeiculoController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$modelo\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/UsoVeiculoController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Http/Controllers/UsoVeiculoController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nome\.$#'
+			identifier: property.notFound
+			count: 7
+			path: app/Http/Controllers/UsoVeiculoController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$placa\.$#'
+			identifier: property.notFound
+			count: 6
+			path: app/Http/Controllers/UsoVeiculoController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:impedimentoParaDirigir\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/UsoVeiculoController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Support\\HigherOrderCollectionProxy\<string, Illuminate\\Database\\Eloquent\\Model, Illuminate\\Database\\Eloquent\\Collection\<int, Illuminate\\Database\\Eloquent\\Model\>\>\:\:formatar\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/UsoVeiculoController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/UsoVeiculoController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: array\{id\: int\<0, max\>, acao\: string, usuario\: mixed, dados\: string\|null, motivo\: string\|null, em\: string\|null\}, Closure\(App\\Models\\UsoVeiculoEvento\)\: array\{id\: int\<0, max\>, acao\: string, usuario\: mixed, dados\: string\|null, motivo\: string\|null, em\: string\|null\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/UsoVeiculoController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>nome" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/UsoVeiculoController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Middleware/AuthenticateToken.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:aplicarAcesso\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Middleware/AuthenticateToken.php
+
+		-
+			message: '#^Left side of && is always true\.$#'
+			identifier: booleanAnd.leftAlwaysTrue
+			count: 1
+			path: app/Http/Middleware/AuthenticateToken.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>perfil" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Middleware/ExigePerfil.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nome\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Mail/AlertaIpvaEmail.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nome\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Mail/AlertaLicenciamentoEmail.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$cliente\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Mail/AlertaManutencaoEmail.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$marca\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Mail/AlertaManutencaoEmail.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$modelo\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Mail/AlertaManutencaoEmail.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$placa\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Mail/AlertaManutencaoEmail.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nome\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Acesso.php
+
+		-
+			message: '#^Cannot call method diffInDays\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Models/AtendimentoEstetica.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$conta_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/Motorista.php
+
+		-
+			message: '#^Cannot call method format\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Models/Motorista.php
+
+		-
+			message: '#^Cannot call method toDateString\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Models/Motorista.php
+
+		-
+			message: '#^Method App\\Models\\Motorista\:\:loginDaConta\(\) should return App\\Models\\User\|null but returns Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/Motorista.php
+
+		-
+			message: '#^Parameter \#1 \$valor of static method App\\Support\\FusoDaFrota\:\:local\(\) expects DateTimeInterface, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Models/Ocorrencia.php
+
+		-
+			message: '#^Property App\\Models\\Servico\:\:\$proximo_em \(Carbon\\Carbon\|null\) does not accept string\|null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: app/Models/Servico.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$limite_veiculos\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nome\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/User.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$plano\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^Parameter \#1 \$array \(non\-empty\-list\<string\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nome\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/UsoVeiculo.php
+
+		-
+			message: '#^Method App\\Models\\UsoVeiculo\:\:ocupacao\(\) should return array\{Illuminate\\Support\\Carbon, Illuminate\\Support\\Carbon\} but returns array\{Carbon\\Carbon, Carbon\\Carbon\}\.$#'
+			identifier: return.type
+			count: 2
+			path: app/Models/UsoVeiculo.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>nome" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Models/UsoVeiculo.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/UsoVeiculoCentro.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type Carbon\\Carbon\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Models/UsoVeiculoCentro.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>veiculo_conta_id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Models/UsoVeiculoEvento.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Veiculo\:\:\$ano_fabricacao\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Veiculo.php
+
+		-
+			message: '#^Match expression does not handle remaining value\: mixed$#'
+			identifier: match.unhandled
+			count: 2
+			path: app/Models/Veiculo.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\VeiculoConta\:\:\$ano_fabricacao\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/VeiculoConta.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$data\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/VeiculoConta.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$km\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/VeiculoConta.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$realizado_em\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/VeiculoConta.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:urlAssinada\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Models/VeiculoConta.php
+
+		-
+			message: '#^Match expression does not handle remaining value\: mixed$#'
+			identifier: match.unhandled
+			count: 2
+			path: app/Models/VeiculoConta.php
+
+		-
+			message: '#^Method App\\Models\\VeiculoConta\:\:crlvAtual\(\) should return App\\Models\\Documento\|null but returns Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/VeiculoConta.php
+
+		-
+			message: '#^Method App\\Models\\VeiculoConta\:\:documentosComVencimento\(\) should return Illuminate\\Support\\Collection\<int, App\\Models\\Documento\> but returns Illuminate\\Database\\Eloquent\\Collection\<int, Illuminate\\Database\\Eloquent\\Model\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/VeiculoConta.php
+
+		-
+			message: '#^Method App\\Models\\VeiculoConta\:\:servicosVigentes\(\) should return Illuminate\\Support\\Collection\<int, App\\Models\\Servico\> but returns Illuminate\\Database\\Eloquent\\Collection\<int, Illuminate\\Database\\Eloquent\\Model\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/VeiculoConta.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:filter\(\) expects \(callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: bool\)\|null, Closure\(App\\Models\\Documento\)\: bool given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Models/VeiculoConta.php
+
+		-
+			message: '#^Parameter \#1 \$key of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:unique\(\) expects \(callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: mixed\)\|string\|null, Closure\(App\\Models\\Servico\)\: string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Models/VeiculoConta.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between mixed and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Repositories/ManutencaoRepository.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between mixed and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Repositories/OrdemServicoRepository.php
+
+		-
+			message: '#^Offset ''vigencia_fim'' on array\{id\: int, tipo\: string, valor_anual\: float\} on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/ComparadorSeguro.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>nome" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 3
+			path: app/Services/ConsolidacaoDeDespesas.php
+
+		-
+			message: '#^Call to an undefined method DOMNameSpaceNode\|DOMNode\:\:getAttribute\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Services/FichaCompletaParser.php
+
+		-
+			message: '#^Parameter &\$criados by\-ref type of method App\\Services\\ImportadorUsosVeiculo\:\:resolver\(\) expects array\<string, int\>, array\<string, mixed\> given\.$#'
+			identifier: parameterByRef.type
+			count: 1
+			path: app/Services/ImportadorUsosVeiculo.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$alertado_em\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/LembretesContaService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/LembretesContaService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$valor_anual\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/LembretesContaService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$vigencia_fim\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/LembretesContaService.php
+
+		-
+			message: '#^Match expression does not handle remaining value\: mixed$#'
+			identifier: match.unhandled
+			count: 1
+			path: app/Services/LembretesContaService.php
+
+		-
+			message: '#^Parameter \#4 \$dia of method App\\Services\\LembretesContaService\:\:item\(\) expects Illuminate\\Support\\Carbon, Carbon\\Carbon given\.$#'
+			identifier: argument.type
+			count: 3
+			path: app/Services/LembretesContaService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nome\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Services/RelatoriosDaFrota.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$placa\.$#'
+			identifier: property.notFound
+			count: 8
+			path: app/Services/RelatoriosDaFrota.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$veiculo\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/RelatoriosDaFrota.php
+
+		-
+			message: '#^Cannot call method toDateString\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Services/RelatoriosDaFrota.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 8
+			path: app/Services/RelatoriosDaFrota.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: \(array\{data\: string, placa\: mixed, tipo\: string, status\: string, motorista\: mixed, local\: string\|null, prejuizo\: float\|null, gasto\: float\|null\}\|array\{data\: string, placa\: mixed, tipo\: string, status\: string, motorista\: mixed, local\: string\|null\}\), Closure\(App\\Models\\Ocorrencia\)\: \(array\{data\: string, placa\: mixed, tipo\: string, status\: string, motorista\: mixed, local\: string\|null, prejuizo\: float\|null, gasto\: float\|null\}\|array\{data\: string, placa\: mixed, tipo\: string, status\: string, motorista\: mixed, local\: string\|null\}\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/RelatoriosDaFrota.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: array\{data\: mixed, origem\: ''Avulsa'', placa\: mixed, descricao\: string, valor\: float\}, Closure\(App\\Models\\Despesa\)\: array\{data\: mixed, origem\: ''Avulsa'', placa\: mixed, descricao\: string, valor\: float\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/RelatoriosDaFrota.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: array\{data\: string, origem\: ''Combustível'', placa\: mixed, descricao\: string, valor\: float\}, Closure\(App\\Models\\Abastecimento\)\: array\{data\: string, origem\: ''Combustível'', placa\: mixed, descricao\: string, valor\: float\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/RelatoriosDaFrota.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: array\{data\: string, origem\: ''Manutenção'', placa\: mixed, descricao\: string, valor\: float\}, Closure\(App\\Models\\Servico\)\: array\{data\: string, origem\: ''Manutenção'', placa\: mixed, descricao\: string, valor\: float\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/RelatoriosDaFrota.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: array\{data\: string, origem\: ''Multa'', placa\: mixed, descricao\: string, valor\: float\}, Closure\(App\\Models\\Multa\)\: array\{data\: string, origem\: ''Multa'', placa\: mixed, descricao\: string, valor\: float\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/RelatoriosDaFrota.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: array\{data\: string, placa\: mixed, km\: int\<0, max\>, litros\: float, combustivel\: string\|null, posto\: string\|null, valor_litro\: float\|null, valor_total\: float\}, Closure\(App\\Models\\Abastecimento\)\: array\{data\: string, placa\: mixed, km\: int\<0, max\>, litros\: float, combustivel\: string\|null, posto\: string\|null, valor_litro\: float\|null, valor_total\: float\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/RelatoriosDaFrota.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: array\{data\: string, placa\: mixed, motorista\: mixed, descricao\: string, pontos\: int\<0, max\>\|null, valor\: float\|null, situacao\: string\}, Closure\(App\\Models\\Multa\)\: array\{data\: string, placa\: mixed, motorista\: mixed, descricao\: string, pontos\: int\<0, max\>\|null, valor\: float\|null, situacao\: string\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/RelatoriosDaFrota.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: array\{data\: string, placa\: mixed, servico\: string, km\: int\<0, max\>\|null, valor\: float\|null\}, Closure\(App\\Models\\Servico\)\: array\{data\: string, placa\: mixed, servico\: string, km\: int\<0, max\>\|null, valor\: float\|null\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/RelatoriosDaFrota.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:filter\(\) expects \(callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: bool\)\|null, Closure\(App\\Models\\Multa\)\: bool given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/RelatoriosDaFrota.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:sum\(\) expects \(callable\(Illuminate\\Database\\Eloquent\\Model\)\: float\)\|string\|null, Closure\(App\\Models\\UsoVeiculo\)\: float given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Services/RelatoriosDaFrota.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:sum\(\) expects \(callable\(Illuminate\\Database\\Eloquent\\Model\)\: int\)\|string\|null, Closure\(App\\Models\\UsoVeiculo\)\: int given\.$#'
+			identifier: argument.type
+			count: 3
+			path: app/Services/RelatoriosDaFrota.php
+
+		-
+			message: '#^Parameter \#1 \$groupBy of method Illuminate\\Support\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:groupBy\(\) expects \(callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: int\<0, max\>\)\|list\<Closure\|string\>\|string, Closure\(App\\Models\\UsoVeiculo\)\: int\<0, max\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/RelatoriosDaFrota.php
+
+		-
+			message: '#^Parameter \#1 \$source of method Illuminate\\Support\\Collection\<\(int\|string\),mixed\>\:\:concat\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 4
+			path: app/Services/RelatoriosDaFrota.php
+
+		-
+			message: '#^Parameter \#1 \$valor of static method App\\Support\\FusoDaFrota\:\:local\(\) expects DateTimeInterface, string given\.$#'
+			identifier: argument.type
+			count: 3
+			path: app/Services/RelatoriosDaFrota.php
+
+		-
+			message: '#^Parameter \#1 \$veiculo of method App\\Services\\RelatoriosDaFrota\:\:linhaDeVencimento\(\) expects App\\Models\\VeiculoConta\|null, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Services/RelatoriosDaFrota.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type Carbon\\Carbon\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 4
+			path: app/Services/RelatoriosDaFrota.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type string\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/RelatoriosDaFrota.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>nome" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Services/RelatoriosDaFrota.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$cliente\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/ResumoSemanalService.php
+
+		-
+			message: '#^Parameter \#1 \$veiculo of method App\\Services\\ResumoSemanalService\:\:item\(\) expects App\\Models\\Veiculo\|null, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/ResumoSemanalService.php
+
+		-
+			message: '#^Parameter \#2 \$cliente of method App\\Services\\ResumoSemanalService\:\:item\(\) expects App\\Models\\Cliente\|null, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/ResumoSemanalService.php
+
+		-
+			message: '#^Parameter \#2 \$dia of method App\\Services\\ResumoSemanalService\:\:itemManutencao\(\) expects Illuminate\\Support\\Carbon, Carbon\\Carbon given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/ResumoSemanalService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>nome" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/ResumoSemanalService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>placa" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/ResumoSemanalService.php
