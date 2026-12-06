@@ -4,7 +4,6 @@ namespace App\Models;
 
 use App\Models\Concerns\PertenceAConta;
 use App\Support\FusoDaFrota;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -157,14 +156,6 @@ class UsoVeiculo extends Model
     public function centroCusto(): BelongsTo
     {
         return $this->belongsTo(CentroCusto::class);
-    }
-
-    /** Usos que ocupam o horário e se sobrepõem à janela [inicio, fim). */
-    public function scopeSobrepostos(Builder $query, $inicio, $fim): Builder
-    {
-        return $query->whereIn('status', self::OCUPAM_HORARIO)
-            ->where('inicio_previsto', '<', $fim)
-            ->where('fim_previsto', '>', $inicio);
     }
 
     /**
