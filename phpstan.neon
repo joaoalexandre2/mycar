@@ -1,0 +1,19 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+    # Problemas que já existiam quando a análise entrou: ficam congelados aqui
+    # e o CI falha só com problema novo. Ao corrigir um, regenere a baseline:
+    #   vendor/bin/phpstan analyse --generate-baseline --memory-limit=1G
+    - phpstan-baseline.neon
+
+parameters:
+    paths:
+        - app
+        - routes
+        - database
+        - config
+
+    # 5: tipos de argumento e retorno, propriedades e métodos que não existem.
+    # Subir de nível quando a baseline estiver pequena.
+    level: 5
+
+    tmpDir: storage/framework/cache/phpstan
