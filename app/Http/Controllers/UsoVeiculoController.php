@@ -8,6 +8,7 @@ use App\Models\UsoVeiculo;
 use App\Models\UsoVeiculoEvento;
 use App\Models\UsoVeiculoFoto;
 use App\Models\VeiculoConta;
+use App\Services\AgendaDaFrota;
 use App\Support\FusoDaFrota;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
@@ -41,6 +42,9 @@ class UsoVeiculoController extends Controller
 
     /** SQLSTATE do PostgreSQL para violação de restrição de exclusão (reserva sobreposta). */
     private const SQLSTATE_EXCLUSAO = '23P01';
+
+    /** Regras de ocupação, trava e impedimento: as mesmas que a importação de planilha usa. */
+    public function __construct(private readonly AgendaDaFrota $agenda) {}
 
     // ------------------------------------------------------------------ agenda
 
@@ -125,7 +129,7 @@ class UsoVeiculoController extends Controller
 
         try {
             return DB::transaction(function () use ($request, $dados, $veiculo) {
-                $this->travar($dados['veiculo_conta_id'], $dados['motorista_id'] ?? null);
+                $this->agenda->travar($dados['veiculo_conta_id'], $dados['motorista_id'] ?? null);
 
                 if ($erro = $this->impedimentoDoMotorista($dados['motorista_id'] ?? null, $dados['fim_previsto'])) {
                     return $erro;
@@ -179,7 +183,7 @@ class UsoVeiculoController extends Controller
 
         try {
             return DB::transaction(function () use ($request, $uso, $dados, $motorista) {
-                $this->travar($dados['veiculo_conta_id'], $motorista);
+                $this->agenda->travar($dados['veiculo_conta_id'], $motorista);
 
                 if ($erro = $this->impedimentoDoMotorista($motorista, $dados['fim_previsto'])) {
                     return $erro;
@@ -412,7 +416,7 @@ class UsoVeiculoController extends Controller
             // Pedido repetido: devolve o já gravado e o alerta recalculado (só leitura; o aviso às reservas não é registrado de novo).
             if ($uso->status === 'concluido' && $this->ehPedidoRepetido($uso->chegada_por_user_id, $uso->km_chegada, $request, $dados['km_chegada'])) {
                 return response()->json($this->formatar($uso->load(self::RELACOES)) + [
-                    'alerta_conflito' => $this->alertaDeConflito($uso, $this->reservasAtingidasPelaDevolucao($uso)),
+                    'alerta_conflito' => $this->alertaDeConflito($uso, $this->agenda->reservasAtingidasPelaDevolucao($uso)),
                 ]);
             }
 
@@ -447,12 +451,12 @@ class UsoVeiculoController extends Controller
             UsoVeiculoEvento::registrar($uso, 'chegou', $request->user()->id, ['km' => $dados['km_chegada'], 'origem' => $origem]);
 
             // A devolução é registrada sempre. Se o carro voltou depois da hora de uma reserva futura, avisa quem ficou afetado.
-            $afetados = $this->reservasAtingidasPelaDevolucao($uso);
+            $afetados = $this->agenda->reservasAtingidasPelaDevolucao($uso);
 
             foreach ($afetados as $afetado) {
                 UsoVeiculoEvento::registrar($afetado, 'conflito_por_devolucao', $request->user()->id, [
                     'uso_que_atrasou' => $uso->id,
-                    'motivo' => $this->motivoDoConflito($uso, $afetado),
+                    'motivo' => $this->agenda->motivoDoConflito($uso, $afetado),
                 ]);
             }
 
@@ -479,7 +483,7 @@ class UsoVeiculoController extends Controller
     {
         return $afetados->map(fn (UsoVeiculo $a) => [
             'uso_id' => $a->id,
-            'motivo' => $this->motivoDoConflito($uso, $a),
+            'motivo' => $this->agenda->motivoDoConflito($uso, $a),
             'inicio_previsto' => FusoDaFrota::saida($a->inicio_previsto),
             'motorista' => $a->motorista?->nome,
             'veiculo' => $a->veiculo?->placa,
@@ -574,25 +578,10 @@ class UsoVeiculoController extends Controller
         return $travar ? $query->lockForUpdate()->first() : $query->first();
     }
 
-    /** Trava o veículo e o motorista até o fim da transação, para duas requisições não se atropelarem. */
-    private function travar(int $veiculoId, ?int $motoristaId): void
-    {
-        VeiculoConta::whereKey($veiculoId)->lockForUpdate()->first();
-
-        if ($motoristaId) {
-            Motorista::whereKey($motoristaId)->lockForUpdate()->first();
-        }
-    }
-
     /** CNH vencida (ou ausente) e motorista desativado bloqueiam a reserva e a saída. */
     private function impedimentoDoMotorista(?int $motoristaId, $fim): ?JsonResponse
     {
-        if (!$motoristaId) {
-            return null;
-        }
-
-        $motorista = Motorista::find($motoristaId);
-        $motivo = $motorista?->impedimentoParaDirigir($fim instanceof \DateTimeInterface ? $fim : Carbon::parse($fim));
+        $motivo = $this->agenda->impedimentoDoMotorista($motoristaId, $fim);
 
         return $motivo ? response()->json(['message' => $motivo], 422) : null;
     }
@@ -691,7 +680,7 @@ class UsoVeiculoController extends Controller
     private function conflito(int $veiculoId, ?int $motoristaId, $inicio, $fim, ?int $ignorarId = null, bool $ocultarDetalhes = false): ?JsonResponse
     {
         // Conflito pela ocupação real: um uso em andamento ocupa o carro até a chegada (ou até agora, se ainda não voltou).
-        $doVeiculo = $this->usosQueOcupam('veiculo_conta_id', $veiculoId, $inicio, $fim, $ignorarId);
+        $doVeiculo = $this->agenda->usoQueOcupa('veiculo_conta_id', $veiculoId, $inicio, $fim, $ignorarId);
 
         if ($doVeiculo && $ocultarDetalhes) {
             return response()->json([
@@ -710,7 +699,7 @@ class UsoVeiculoController extends Controller
         }
 
         if ($motoristaId) {
-            $doMotorista = $this->usosQueOcupam('motorista_id', $motoristaId, $inicio, $fim, $ignorarId);
+            $doMotorista = $this->agenda->usoQueOcupa('motorista_id', $motoristaId, $inicio, $fim, $ignorarId);
 
             if ($doMotorista && $ocultarDetalhes) {
                 return response()->json([
@@ -727,61 +716,6 @@ class UsoVeiculoController extends Controller
         }
 
         return null;
-    }
-
-    /**
-     * Reservas agendadas que começam antes da hora em que o veículo voltou (e depois de quando saiu),
-     * do mesmo veículo ou do mesmo motorista (que ficou com o carro atrasado e não chega na outra reserva).
-     * Não impede a devolução: só identifica quem precisa ser avisado.
-     */
-    private function reservasAtingidasPelaDevolucao(UsoVeiculo $uso)
-    {
-        if (!$uso->chegada_em) {
-            return collect();
-        }
-
-        return UsoVeiculo::with(['motorista', 'veiculo'])
-            ->where('status', 'agendado')
-            ->where('id', '!=', $uso->id)
-            ->where('inicio_previsto', '<', $uso->chegada_em)
-            ->where('inicio_previsto', '>=', $uso->saida_em ?? $uso->inicio_previsto)
-            ->where(function ($consulta) use ($uso) {
-                $consulta->where('veiculo_conta_id', $uso->veiculo_conta_id);
-
-                if ($uso->motorista_id) {
-                    $consulta->orWhere('motorista_id', $uso->motorista_id);
-                }
-            })
-            ->orderBy('inicio_previsto')
-            ->get();
-    }
-
-    /** Quem ficou afetado: a mesma placa ("veiculo") ou o mesmo motorista em outro carro ("motorista"). */
-    private function motivoDoConflito(UsoVeiculo $uso, UsoVeiculo $afetado): string
-    {
-        return $afetado->veiculo_conta_id === $uso->veiculo_conta_id ? 'veiculo' : 'motorista';
-    }
-
-    /**
-     * O primeiro uso (do veículo ou do motorista, conforme a coluna) que ocupa o intervalo pedido.
-     * Pega também os usos em andamento que passaram do horário previsto: o carro continua ocupado até voltar.
-     */
-    private function usosQueOcupam(string $coluna, int $valor, $inicio, $fim, ?int $ignorarId): ?UsoVeiculo
-    {
-        $inicio = FusoDaFrota::entrada($inicio);
-        $fim = FusoDaFrota::entrada($fim);
-
-        return UsoVeiculo::with(['motorista', 'veiculo', 'centroCusto'])
-            ->whereIn('status', UsoVeiculo::OCUPAM_HORARIO)
-            ->where($coluna, $valor)
-            ->where(function ($q) use ($inicio, $fim) {
-                $q->where(fn ($previsto) => $previsto->where('inicio_previsto', '<', $fim)->where('fim_previsto', '>', $inicio))
-                    ->orWhere('status', 'em_uso');
-            })
-            ->when($ignorarId, fn ($q) => $q->where('id', '!=', $ignorarId))
-            ->orderBy('inicio_previsto')
-            ->get()
-            ->first(fn (UsoVeiculo $u) => $u->ocupaIntervalo($inicio, $fim));
     }
 
     /** "UAT0D84 (Strada)": a placa e o nome do veículo, quando se sabe. */
