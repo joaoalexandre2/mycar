@@ -14,6 +14,9 @@ class UsoVeiculoFoto extends Model
 
     protected $table = 'usos_veiculo_fotos';
 
+    // Caminho interno do arquivo não sai na API: a foto vai por URL assinada.
+    protected $hidden = ['caminho'];
+
     protected $fillable = ['uso_veiculo_id', 'momento', 'caminho', 'user_id', 'substituida_em', 'apagada_em'];
 
     protected function casts(): array

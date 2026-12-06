@@ -60,6 +60,8 @@ class VeiculoConta extends Model
         'ipva_alertado_ano',
         'licenciamento_alertado_ano',
         'revisao_alertada_em',
+        // O QR é entregue só pelo POST /conta/veiculos/{id}/qr (gestor e administrador).
+        'qr_token',
     ];
 
     protected $appends = [

@@ -34,6 +34,9 @@ class UsoVeiculo extends Model
 
     protected $table = 'usos_veiculo';
 
+    // Caminhos internos das fotos do hodômetro não saem na API: elas vão por URL assinada.
+    protected $hidden = ['foto_saida', 'foto_chegada'];
+
     protected $fillable = [
         'veiculo_conta_id',
         'motorista_id',

@@ -20,6 +20,9 @@ class TokenAcesso extends Model
     /** Sessão sem uso por tantos dias é descartada no próximo login. */
     public const DIAS_SEM_USO = 90;
 
+    // Só o hash do token fica no banco, e nem ele sai na API.
+    protected $hidden = ['token_hash'];
+
     protected $fillable = ['user_id', 'token_hash', 'dispositivo', 'ultimo_uso_em', 'acesso_id'];
 
     protected $casts = ['ultimo_uso_em' => 'datetime'];

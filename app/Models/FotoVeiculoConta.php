@@ -17,6 +17,9 @@ class FotoVeiculoConta extends Model
 
     protected $table = 'fotos_veiculo_conta';
 
+    // Caminhos internos não saem na API: a foto vai por URL assinada.
+    protected $hidden = ['caminho', 'caminho_miniatura'];
+
     protected $fillable = ['veiculo_conta_id', 'caminho', 'caminho_miniatura', 'mime', 'tamanho', 'legenda', 'capa'];
 
     protected static function booted(): void
