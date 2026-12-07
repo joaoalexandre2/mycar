@@ -10,6 +10,7 @@
 #   3. healthcheck em $APP_URL/api/health (com retentativas)
 #   4. se qualquer passo ou o healthcheck falhar: volta o código para o commit anterior.
 #      O banco NÃO é restaurado sozinho (isso apagaria o que foi gravado depois do backup).
+#   5. deu certo: avisa o worker da fila para reiniciar com o código novo (queue:restart).
 #
 # Variável opcional: HEALTH_URL (padrão: $APP_URL/api/health).
 # O backup (local e cópia externa) é feito por scripts/backup.sh; veja as variáveis lá.
@@ -74,6 +75,16 @@ done
 if [ "$saudavel" -ne 1 ]; then
   echo "Healthcheck não respondeu em $HEALTH_URL"
   reverter
+fi
+
+# 4. O worker da fila guarda o código na memória: sem isto, e-mails e alertas da fila
+#    rodariam com o código antigo até ele se reciclar (--max-time). Ele termina o job atual
+#    e o supervisor sobe um novo. Só depois do healthcheck: se o deploy voltou, o código
+#    antigo é o certo. Uma falha aqui não desfaz um deploy saudável.
+if php artisan queue:restart; then
+  echo "Worker da fila avisado para reiniciar com o código novo."
+else
+  echo "AVISO: não foi possível avisar o worker da fila; ele pega o código novo no próximo ciclo."
 fi
 
 echo "Deploy concluído em $(git rev-parse --short HEAD). Healthcheck OK."
