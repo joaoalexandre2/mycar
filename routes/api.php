@@ -46,6 +46,9 @@ use App\Http\Controllers\PainelFrotaController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\PessoaFrotaController;
 use App\Http\Controllers\QrVeiculoController;
+use App\Http\Controllers\RefrigeracaoEquipamentoController;
+use App\Http\Controllers\RefrigeracaoFabricanteController;
+use App\Http\Controllers\RefrigeracaoModeloController;
 use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\RelatorioController;
 use App\Http\Controllers\SeguroController;
@@ -351,6 +354,26 @@ Route::middleware('auth.token')->group(function () {
         Route::post('/usos/{id}/checklist', [ChecklistUsoController::class, 'store']);
         // QR Code do veículo: quem escaneia vê as reservas de hoje
         Route::get('/qr/{token}', [QrVeiculoController::class, 'resolver']);
+    });
+
+    // Refrigeração (Fase 1): leitura para toda a frota; cadastro e transferência só para administrador e gestor.
+    Route::middleware('perfil:frota')->prefix('conta/refrigeracao')->group(function () {
+        Route::get('/fabricantes', [RefrigeracaoFabricanteController::class, 'index']);
+        Route::get('/modelos', [RefrigeracaoModeloController::class, 'index']);
+        Route::get('/equipamentos', [RefrigeracaoEquipamentoController::class, 'index']);
+        Route::get('/equipamentos/{id}', [RefrigeracaoEquipamentoController::class, 'show'])->whereNumber('id');
+
+        Route::middleware('papel:administrador,gestor')->group(function () {
+            Route::post('/fabricantes', [RefrigeracaoFabricanteController::class, 'store']);
+            Route::put('/fabricantes/{id}', [RefrigeracaoFabricanteController::class, 'update'])->whereNumber('id');
+            Route::post('/modelos', [RefrigeracaoModeloController::class, 'store']);
+            Route::put('/modelos/{id}', [RefrigeracaoModeloController::class, 'update'])->whereNumber('id');
+            Route::post('/equipamentos', [RefrigeracaoEquipamentoController::class, 'store']);
+            Route::put('/equipamentos/{id}', [RefrigeracaoEquipamentoController::class, 'update'])->whereNumber('id');
+            Route::post('/equipamentos/{id}/transferir', [RefrigeracaoEquipamentoController::class, 'transferir'])
+                ->whereNumber('id')
+                ->middleware('throttle:30,1');
+        });
     });
 
     // Implementos (baú, carroceria...) presos a caminhões: a lista é livre; cadastrar é só de administrador e gestor.
