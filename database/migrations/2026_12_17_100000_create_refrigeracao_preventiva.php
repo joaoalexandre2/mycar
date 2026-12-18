@@ -39,7 +39,8 @@ return new class extends Migration
             $table->foreignId('user_id')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamps();
 
-            $table->index(['equipamento_id', 'plano_id', 'realizado_em']);
+            // Nome explícito: o automático passa de 64 caracteres, o limite de identificador do MySQL.
+            $table->index(['equipamento_id', 'plano_id', 'realizado_em'], 'refr_exec_prev_equip_plano_data_idx');
         });
 
         Schema::table('refrigeracao_equipamentos', function (Blueprint $table) {
