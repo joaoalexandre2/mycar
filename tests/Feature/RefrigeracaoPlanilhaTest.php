@@ -189,4 +189,17 @@ class RefrigeracaoPlanilhaTest extends TestCase
         $this->postJson($this->url('/estoque'), ['nome' => 'Óleo'], $headersOutra)->assertStatus(404);
         $this->getJson($this->url(), $headersOutra)->assertStatus(404);
     }
+
+    public function test_horimetro_menor_so_com_a_troca_de_motor_marcada(): void
+    {
+        $this->equipamento->update(['horimetro' => 2074]);
+
+        $this->putJson($this->url(), ['horimetro' => 0], $this->headers)->assertStatus(422)->assertJsonValidationErrors('horimetro');
+        $this->assertSame(2074, $this->equipamento->fresh()->horimetro);
+
+        $this->putJson($this->url(), ['horimetro' => 0, 'horimetro_zerado' => true], $this->headers)
+            ->assertOk()
+            ->assertJsonPath('horimetro', 0);
+        $this->assertNotNull($this->equipamento->fresh()->horimetro_atualizado_em);
+    }
 }

@@ -71,11 +71,14 @@ class RefrigeracaoEquipamentoController extends Controller
 
         $dados = $this->validar($request, $equipamento->id);
 
+        // Troca de motor ou do próprio horímetro: a contagem recomeça e o valor menor é aceito, só quando pedido.
+        $zerado = $request->boolean('horimetro_zerado');
+
         // O vínculo com o veículo só muda por transferência, que fica registrada no histórico.
         unset($dados['veiculo_conta_id']);
 
-        if (isset($dados['horimetro']) && $equipamento->horimetro !== null && $dados['horimetro'] < $equipamento->horimetro) {
-            return $this->horimetroRecuou($equipamento->horimetro);
+        if (!$zerado && isset($dados['horimetro']) && $equipamento->horimetro !== null && $dados['horimetro'] < $equipamento->horimetro) {
+            return $this->horimetroRecuou($equipamento->horimetro, true);
         }
 
         if (isset($dados['horimetro'])) {
@@ -188,12 +191,12 @@ class RefrigeracaoEquipamentoController extends Controller
         ]);
     }
 
-    private function horimetroRecuou(int $atual): JsonResponse
+    private function horimetroRecuou(int $atual, bool $podeZerar = false): JsonResponse
     {
-        return response()->json([
-            'message' => "O horímetro não pode ser menor que o registrado ({$atual}h).",
-            'errors' => ['horimetro' => ["O horímetro não pode ser menor que o registrado ({$atual}h)."]],
-        ], 422);
+        $mensagem = "O horímetro não pode ser menor que o registrado ({$atual}h)."
+            . ($podeZerar ? ' Se o motor ou o horímetro foi trocado, marque "Horímetro zerado".' : '');
+
+        return response()->json(['message' => $mensagem, 'errors' => ['horimetro' => [$mensagem]]], 422);
     }
 
     /** @return array<string, mixed> */
