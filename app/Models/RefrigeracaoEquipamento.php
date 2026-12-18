@@ -33,6 +33,7 @@ class RefrigeracaoEquipamento extends Model
         'garantia_ate',
         'situacao',
         'horimetro',
+        'horimetro_atualizado_em',
         'refrigerante',
         'capacidade_btu',
         'tensao_v',
@@ -45,6 +46,7 @@ class RefrigeracaoEquipamento extends Model
             'data_aquisicao' => 'date:Y-m-d',
             'data_instalacao' => 'date:Y-m-d',
             'garantia_ate' => 'date:Y-m-d',
+            'horimetro_atualizado_em' => 'datetime',
         ];
     }
 
