@@ -2,7 +2,7 @@
     "openapi": "3.0.0",
     "info": {
         "title": "MyCar API",
-        "description": "API do MyCar (oficina, pessoa e frota). Autenticação por token Bearer obtido em POST /login.",
+        "description": "API do MyCar (oficina, pessoa, frota e estética). No navegador, a sessão vai no cookie HttpOnly mycar_sessao gravado por POST /login; outros clientes mandam o mesmo token no cabeçalho Authorization: Bearer. Toda resposta traz X-Request-Id.",
         "version": "1.0.0"
     },
     "servers": [
@@ -17,7 +17,7 @@
                 "tags": [
                     "Autenticação"
                 ],
-                "summary": "Login (retorna token Bearer)",
+                "summary": "Login (grava a sessão no cookie mycar_sessao, HttpOnly)",
                 "operationId": "77e221b40ff15ead719f9dfdb8af22a4",
                 "requestBody": {
                     "required": true,
@@ -113,7 +113,7 @@
                 "tags": [
                     "Autenticação"
                 ],
-                "summary": "Troca o código de uso único por token",
+                "summary": "Troca o código de uso único pela sessão (cookie mycar_sessao, HttpOnly)",
                 "operationId": "ff589dcf04f13d15a212de67ab52738d",
                 "requestBody": {
                     "required": true,
@@ -4151,6 +4151,144 @@
             }
         },
         "/conta/servicos/{id}": {
+            "put": {
+                "tags": [
+                    "Conta (pessoa/frota)"
+                ],
+                "summary": "Atualiza serviço (manutenção) do veículo",
+                "operationId": "f879ed6f80ae3a68d1f54541bcf49d78",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/Id"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "veiculo_conta_id",
+                                    "tipo",
+                                    "realizado_em"
+                                ],
+                                "properties": {
+                                    "veiculo_conta_id": {
+                                        "type": "integer"
+                                    },
+                                    "tipo": {
+                                        "description": "Uma das chaves de config/servicos.php",
+                                        "type": "string"
+                                    },
+                                    "titulo": {
+                                        "description": "Obrigatório quando tipo = outro",
+                                        "type": "string",
+                                        "nullable": true,
+                                        "maxLength": 80
+                                    },
+                                    "realizado_em": {
+                                        "description": "Hoje ou antes",
+                                        "type": "string",
+                                        "format": "date"
+                                    },
+                                    "km": {
+                                        "type": "integer",
+                                        "nullable": true,
+                                        "minimum": 0
+                                    },
+                                    "valor": {
+                                        "type": "number",
+                                        "nullable": true,
+                                        "minimum": 0
+                                    },
+                                    "valor_pecas": {
+                                        "type": "number",
+                                        "nullable": true,
+                                        "minimum": 0
+                                    },
+                                    "valor_mao_obra": {
+                                        "type": "number",
+                                        "nullable": true,
+                                        "minimum": 0
+                                    },
+                                    "natureza": {
+                                        "type": "string",
+                                        "nullable": true
+                                    },
+                                    "oficina": {
+                                        "type": "string",
+                                        "nullable": true,
+                                        "maxLength": 80
+                                    },
+                                    "pecas": {
+                                        "type": "array",
+                                        "items": {
+                                            "required": [
+                                                "descricao",
+                                                "quantidade",
+                                                "valor_unitario"
+                                            ],
+                                            "properties": {
+                                                "descricao": {
+                                                    "type": "string",
+                                                    "maxLength": 120
+                                                },
+                                                "quantidade": {
+                                                    "type": "number"
+                                                },
+                                                "valor_unitario": {
+                                                    "type": "number",
+                                                    "minimum": 0
+                                                }
+                                            },
+                                            "type": "object"
+                                        },
+                                        "nullable": true,
+                                        "maxItems": 50
+                                    },
+                                    "observacoes": {
+                                        "type": "string",
+                                        "nullable": true,
+                                        "maxLength": 255
+                                    },
+                                    "intervalo_meses": {
+                                        "type": "integer",
+                                        "nullable": true,
+                                        "maximum": 120,
+                                        "minimum": 1
+                                    },
+                                    "intervalo_km": {
+                                        "type": "integer",
+                                        "nullable": true,
+                                        "maximum": 1000000,
+                                        "minimum": 100
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Sucesso"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NaoEncontrado"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Validacao"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
             "delete": {
                 "tags": [
                     "Conta (pessoa/frota)"
@@ -6360,10 +6498,2945 @@
                     }
                 ]
             }
+        },
+        "/estetica/atendimentos": {
+            "get": {
+                "tags": [
+                    "Estética"
+                ],
+                "summary": "Lista atendimentos do pátio (até 300, por ordem de entrada)",
+                "operationId": "8db3b8032d2ba46fb57830951fbee660",
+                "parameters": [
+                    {
+                        "name": "etapa",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "entrada",
+                                "atendimento",
+                                "entrega",
+                                "entregue"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Sucesso"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/SemPermissao"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Estética"
+                ],
+                "summary": "Registra a entrada de um carro (check-in)",
+                "operationId": "6ee2e990a6d8b33e82ccc7262c33cfb7",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "placa"
+                                ],
+                                "properties": {
+                                    "placa": {
+                                        "type": "string",
+                                        "maxLength": 10
+                                    },
+                                    "modelo": {
+                                        "type": "string",
+                                        "nullable": true,
+                                        "maxLength": 120
+                                    },
+                                    "cliente_nome": {
+                                        "type": "string",
+                                        "nullable": true,
+                                        "maxLength": 120
+                                    },
+                                    "cliente_telefone": {
+                                        "type": "string",
+                                        "nullable": true,
+                                        "maxLength": 30
+                                    },
+                                    "servicos": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "integer"
+                                        },
+                                        "nullable": true
+                                    },
+                                    "pacote_id": {
+                                        "type": "integer",
+                                        "nullable": true
+                                    },
+                                    "previsao_entrega": {
+                                        "type": "string",
+                                        "format": "date-time",
+                                        "nullable": true
+                                    },
+                                    "observacoes": {
+                                        "type": "string",
+                                        "nullable": true,
+                                        "maxLength": 2000
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Criado"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/SemPermissao"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Validacao"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/estetica/atendimentos/{id}": {
+            "get": {
+                "tags": [
+                    "Estética"
+                ],
+                "summary": "Detalhe do atendimento, com serviços e fotos",
+                "operationId": "954e666e29ff70ec37eb8a5c8b2acf5b",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/Id"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Sucesso"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NaoEncontrado"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Estética"
+                ],
+                "summary": "Atualiza valor, pagamento, previsão e dados do cliente (campos parciais)",
+                "operationId": "6186e5a35b0e3be25b2c48f95459dcf0",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/Id"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "valor": {
+                                        "type": "number",
+                                        "minimum": 0
+                                    },
+                                    "forma_pagamento": {
+                                        "type": "string",
+                                        "nullable": true,
+                                        "enum": [
+                                            "pix",
+                                            "cartao",
+                                            "dinheiro",
+                                            "boleto"
+                                        ]
+                                    },
+                                    "pago": {
+                                        "type": "boolean"
+                                    },
+                                    "previsao_entrega": {
+                                        "type": "string",
+                                        "format": "date-time",
+                                        "nullable": true
+                                    },
+                                    "cliente_nome": {
+                                        "type": "string",
+                                        "nullable": true,
+                                        "maxLength": 120
+                                    },
+                                    "cliente_telefone": {
+                                        "type": "string",
+                                        "nullable": true,
+                                        "maxLength": 30
+                                    },
+                                    "observacoes": {
+                                        "type": "string",
+                                        "nullable": true,
+                                        "maxLength": 2000
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Sucesso"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NaoEncontrado"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Validacao"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Estética"
+                ],
+                "summary": "Remove o atendimento",
+                "operationId": "5223bdb4ddc3b8a162f7118f47927086",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/Id"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Removido"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NaoEncontrado"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/estetica/atendimentos/{id}/avancar": {
+            "post": {
+                "tags": [
+                    "Estética"
+                ],
+                "summary": "Avança para a próxima etapa (entrada → atendimento → entrega → entregue)",
+                "operationId": "32c46b266c22960aacec764a0a52262a",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/Id"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Sucesso"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NaoEncontrado"
+                    },
+                    "422": {
+                        "description": "Carro já entregue, ou falta a foto de checkout para entregar",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Erro"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/estetica/atendimentos/{id}/fotos": {
+            "post": {
+                "tags": [
+                    "Estética"
+                ],
+                "summary": "Envia foto do carro no check-in ou no check-out",
+                "operationId": "d436512fae18b2fe900f1edca2d19f95",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/Id"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "required": [
+                                    "momento",
+                                    "foto"
+                                ],
+                                "properties": {
+                                    "momento": {
+                                        "type": "string",
+                                        "enum": [
+                                            "checkin",
+                                            "checkout"
+                                        ]
+                                    },
+                                    "foto": {
+                                        "description": "jpg, png ou webp, até 8 MB",
+                                        "type": "string",
+                                        "format": "binary"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Criado"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NaoEncontrado"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Validacao"
+                    },
+                    "429": {
+                        "description": "Muitas requisições (60 por minuto)"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/estetica/fotos/{foto}": {
+            "get": {
+                "tags": [
+                    "Estética"
+                ],
+                "summary": "Serve a foto por URL assinada e temporária (a API devolve a URL pronta)",
+                "operationId": "045b32fec78684584008d7b83e5e671d",
+                "parameters": [
+                    {
+                        "name": "foto",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "expires",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "signature",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "A imagem",
+                        "content": {
+                            "image/*": {}
+                        }
+                    },
+                    "403": {
+                        "description": "Assinatura inválida ou expirada"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NaoEncontrado"
+                    }
+                }
+            }
+        },
+        "/estetica/financeiro": {
+            "get": {
+                "tags": [
+                    "Estética"
+                ],
+                "summary": "Resumo financeiro dos atendimentos",
+                "operationId": "fa8ad565eb675d3c02d9ce8b1cfc8699",
+                "responses": {
+                    "200": {
+                        "description": "Sucesso"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/SemPermissao"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/estetica/pacotes": {
+            "get": {
+                "tags": [
+                    "Estética"
+                ],
+                "summary": "Lista pacotes de serviços",
+                "operationId": "2af6e4c88cb38a5f3e639b6784e5a0e9",
+                "responses": {
+                    "200": {
+                        "description": "Sucesso"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Estética"
+                ],
+                "summary": "Cria pacote de serviços",
+                "operationId": "40fd057ab517e4f8a0cbee77647b59fe",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "nome",
+                                    "preco",
+                                    "servicos"
+                                ],
+                                "properties": {
+                                    "nome": {
+                                        "type": "string",
+                                        "maxLength": 120
+                                    },
+                                    "preco": {
+                                        "type": "number",
+                                        "minimum": 0
+                                    },
+                                    "servicos": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "integer"
+                                        },
+                                        "minItems": 1
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Criado"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Validacao"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/estetica/pacotes/{id}": {
+            "delete": {
+                "tags": [
+                    "Estética"
+                ],
+                "summary": "Remove pacote",
+                "operationId": "418a40bffb801037afc5ae0a298ef22c",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/Id"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Removido"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NaoEncontrado"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/estetica/placas/{placa}": {
+            "get": {
+                "tags": [
+                    "Estética"
+                ],
+                "summary": "Histórico de atendimentos de uma placa",
+                "operationId": "cab7f2f96dc6e3a3c9953d8fb2f2856c",
+                "parameters": [
+                    {
+                        "name": "placa",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Sucesso"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/estetica/servicos": {
+            "get": {
+                "tags": [
+                    "Estética"
+                ],
+                "summary": "Lista o catálogo de serviços",
+                "operationId": "a80e0bb676df78eed6027720ed21be8c",
+                "responses": {
+                    "200": {
+                        "description": "Sucesso"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Estética"
+                ],
+                "summary": "Cria serviço no catálogo",
+                "operationId": "6bbe32d59a9be479cef25d7308973106",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "nome",
+                                    "preco"
+                                ],
+                                "properties": {
+                                    "nome": {
+                                        "type": "string",
+                                        "maxLength": 120
+                                    },
+                                    "preco": {
+                                        "type": "number",
+                                        "minimum": 0
+                                    },
+                                    "dias_previstos": {
+                                        "type": "integer",
+                                        "nullable": true,
+                                        "maximum": 365,
+                                        "minimum": 0
+                                    },
+                                    "ativo": {
+                                        "type": "boolean"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Criado"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Validacao"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/estetica/servicos/{id}": {
+            "put": {
+                "tags": [
+                    "Estética"
+                ],
+                "summary": "Atualiza serviço do catálogo (campos parciais)",
+                "operationId": "42d1022a72a5ad39d8d2070088d9dede",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/Id"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "nome": {
+                                        "type": "string",
+                                        "maxLength": 120
+                                    },
+                                    "preco": {
+                                        "type": "number",
+                                        "minimum": 0
+                                    },
+                                    "dias_previstos": {
+                                        "type": "integer",
+                                        "nullable": true,
+                                        "maximum": 365,
+                                        "minimum": 0
+                                    },
+                                    "ativo": {
+                                        "type": "boolean"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Sucesso"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NaoEncontrado"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Validacao"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/conta/despesas/avulsas": {
+            "get": {
+                "tags": [
+                    "Conta (pessoa/frota)"
+                ],
+                "summary": "Lista despesas avulsas",
+                "operationId": "13ae7e71c111f57d9593ce1364f3a56e",
+                "parameters": [
+                    {
+                        "name": "de",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "ate",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "veiculo_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "categoria_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "motorista_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "centro_custo_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Sucesso"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/SemPermissao"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Validacao"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Conta (pessoa/frota)"
+                ],
+                "summary": "Registra despesa avulsa",
+                "operationId": "0c1a97a80983a8ace0f2ec5bb7b4b17a",
+                "requestBody": {
+                    "$ref": "#/components/requestBodies/DespesaAvulsa"
+                },
+                "responses": {
+                    "201": {
+                        "description": "Criada"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/SemPermissao"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Validacao"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/conta/despesas/avulsas/{id}": {
+            "put": {
+                "tags": [
+                    "Conta (pessoa/frota)"
+                ],
+                "summary": "Atualiza despesa avulsa",
+                "operationId": "769a005c751e3002eba0ff848968ba6b",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/Id"
+                    }
+                ],
+                "requestBody": {
+                    "$ref": "#/components/requestBodies/DespesaAvulsa"
+                },
+                "responses": {
+                    "200": {
+                        "description": "Sucesso"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NaoEncontrado"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Validacao"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Conta (pessoa/frota)"
+                ],
+                "summary": "Remove despesa avulsa",
+                "operationId": "a6e1bb51f1747ba88c4c5bc6d0d533d7",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/Id"
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Removida"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NaoEncontrado"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/conta/despesas/categorias": {
+            "get": {
+                "tags": [
+                    "Conta (pessoa/frota)"
+                ],
+                "summary": "Lista categorias de despesa",
+                "operationId": "c1e47eb379ba776fa7b84c3e917c58b2",
+                "responses": {
+                    "200": {
+                        "description": "Sucesso"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/SemPermissao"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Conta (pessoa/frota)"
+                ],
+                "summary": "Cria categoria de despesa (nome único na conta)",
+                "operationId": "21e3ab83e840976fc2e98e117c894d9a",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "nome"
+                                ],
+                                "properties": {
+                                    "nome": {
+                                        "type": "string",
+                                        "maxLength": 60
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Criada"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Validacao"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/conta/despesas/categorias/{id}": {
+            "put": {
+                "tags": [
+                    "Conta (pessoa/frota)"
+                ],
+                "summary": "Renomeia ou ativa/desativa categoria",
+                "operationId": "2e998c5ab1759be83abffb917f80e15f",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/Id"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "nome": {
+                                        "type": "string",
+                                        "maxLength": 60
+                                    },
+                                    "ativo": {
+                                        "type": "boolean"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Sucesso"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NaoEncontrado"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Validacao"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/conta/servicos/{id}/anexos": {
+            "post": {
+                "tags": [
+                    "Conta (pessoa/frota)"
+                ],
+                "summary": "Anexa nota ou foto ao serviço",
+                "operationId": "d6225de142617e4bdfe8c370850e75b2",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/Id"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "required": [
+                                    "arquivo"
+                                ],
+                                "properties": {
+                                    "arquivo": {
+                                        "description": "pdf, jpg, png ou webp, até 8 MB",
+                                        "type": "string",
+                                        "format": "binary"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Criado"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NaoEncontrado"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Validacao"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/conta/servicos/anexos/{anexo}": {
+            "delete": {
+                "tags": [
+                    "Conta (pessoa/frota)"
+                ],
+                "summary": "Remove anexo de serviço",
+                "operationId": "6055a677e5c42a32e863dfb52d84b646",
+                "parameters": [
+                    {
+                        "name": "anexo",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Removido; devolve a lista de serviços"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NaoEncontrado"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/conta/pessoas": {
+            "get": {
+                "tags": [
+                    "Frota - Cadastros"
+                ],
+                "summary": "Lista as pessoas com acesso à frota (só administrador)",
+                "operationId": "35835d90fbb435040c6f2a29a215040b",
+                "responses": {
+                    "200": {
+                        "description": "Sucesso"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/SemPermissao"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Frota - Cadastros"
+                ],
+                "summary": "Convida pessoa (administrador ou gestor) por e-mail",
+                "operationId": "f8ea1332af1665b2f4a7f0cb9ba8b222",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "nome",
+                                    "email",
+                                    "papel"
+                                ],
+                                "properties": {
+                                    "nome": {
+                                        "type": "string",
+                                        "maxLength": 255
+                                    },
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email",
+                                        "maxLength": 255
+                                    },
+                                    "papel": {
+                                        "type": "string",
+                                        "enum": [
+                                            "administrador",
+                                            "gestor"
+                                        ]
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Criada e convite enviado"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/SemPermissao"
+                    },
+                    "422": {
+                        "description": "Validação, ou e-mail já cadastrado",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErroValidacao"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Muitas requisições (10 por minuto)"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/conta/pessoas/{id}/convite": {
+            "post": {
+                "tags": [
+                    "Frota - Cadastros"
+                ],
+                "summary": "Reenvia o convite",
+                "operationId": "6b45a37fe196c7b42821e9eb07aef907",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/Id"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Convite reenviado"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NaoEncontrado"
+                    },
+                    "429": {
+                        "description": "Muitas requisições (20 por minuto)"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/conta/pessoas/{id}/papel": {
+            "put": {
+                "tags": [
+                    "Frota - Cadastros"
+                ],
+                "summary": "Troca o papel da pessoa (não vale para o próprio usuário)",
+                "operationId": "5133570981946973a2d8f0892051a464",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/Id"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "papel"
+                                ],
+                                "properties": {
+                                    "papel": {
+                                        "type": "string",
+                                        "enum": [
+                                            "administrador",
+                                            "gestor",
+                                            "motorista"
+                                        ]
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Sucesso"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NaoEncontrado"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Validacao"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/conta/pessoas/{id}/motorista": {
+            "post": {
+                "tags": [
+                    "Frota - Cadastros"
+                ],
+                "summary": "Liga o login a um motorista: um já cadastrado (motorista_id) ou um novo (centro_custo_id)",
+                "operationId": "b0469bac0cf957ebcb7d391d8594d52b",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/Id"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "motorista_id": {
+                                        "description": "Informe este ou centro_custo_id, nunca os dois",
+                                        "type": "integer"
+                                    },
+                                    "centro_custo_id": {
+                                        "description": "Cria o cadastro do motorista neste centro",
+                                        "type": "integer"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Ligado a motorista existente"
+                    },
+                    "201": {
+                        "description": "Motorista criado e ligado"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NaoEncontrado"
+                    },
+                    "422": {
+                        "description": "Validação, ou motorista já ligado a outro login",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErroValidacao"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/conta/acessos-frota": {
+            "get": {
+                "tags": [
+                    "Frota - Cadastros"
+                ],
+                "summary": "Histórico das mudanças de acesso: papéis, grupos e convites (só administrador)",
+                "operationId": "eb73d36114667ef07d2769346aa6e9e4",
+                "responses": {
+                    "200": {
+                        "description": "Sucesso"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/SemPermissao"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/conta/modelos-grupo": {
+            "get": {
+                "tags": [
+                    "Frota - Cadastros"
+                ],
+                "summary": "Lista modelos de grupo de permissões",
+                "operationId": "1e627a6950217b177d8361b021610185",
+                "responses": {
+                    "200": {
+                        "description": "Sucesso"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/SemPermissao"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Frota - Cadastros"
+                ],
+                "summary": "Cria modelo de grupo (nome único na conta)",
+                "operationId": "9743c89de875b0ccafa9edcb39e44aea",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "nome",
+                                    "permissoes",
+                                    "menus_liberados"
+                                ],
+                                "properties": {
+                                    "nome": {
+                                        "type": "string",
+                                        "maxLength": 80
+                                    },
+                                    "descricao": {
+                                        "type": "string",
+                                        "nullable": true,
+                                        "maxLength": 255
+                                    },
+                                    "permissoes": {
+                                        "description": "Chaves de App\\Support\\PermissoesFrota",
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "menus_liberados": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        }
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Criado"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/SemPermissao"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Validacao"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/conta/modelos-grupo/{id}": {
+            "delete": {
+                "tags": [
+                    "Frota - Cadastros"
+                ],
+                "summary": "Remove modelo de grupo",
+                "operationId": "f8737a2b7e19ae7e777e04bd8a2fc511",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/Id"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Removido"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NaoEncontrado"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/conta/motivos-troca-centro": {
+            "get": {
+                "tags": [
+                    "Frota - Cadastros"
+                ],
+                "summary": "Lista motivos de troca de centro de custo",
+                "operationId": "dbab2af7ba1070630ac79ba6cdb8c896",
+                "responses": {
+                    "200": {
+                        "description": "Sucesso"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/SemPermissao"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Frota - Cadastros"
+                ],
+                "summary": "Cria motivo de troca de centro (nome único na conta)",
+                "operationId": "a8e649fa3572d0674e6ba08f737aa94a",
+                "requestBody": {
+                    "$ref": "#/components/requestBodies/MotivoTrocaCentro"
+                },
+                "responses": {
+                    "201": {
+                        "description": "Criado"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Validacao"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/conta/motivos-troca-centro/{id}": {
+            "put": {
+                "tags": [
+                    "Frota - Cadastros"
+                ],
+                "summary": "Atualiza motivo de troca de centro",
+                "operationId": "1fecc76848d58be3982410da6bd675cf",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/Id"
+                    }
+                ],
+                "requestBody": {
+                    "$ref": "#/components/requestBodies/MotivoTrocaCentro"
+                },
+                "responses": {
+                    "200": {
+                        "description": "Sucesso"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NaoEncontrado"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Validacao"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/conta/checklists/modelos": {
+            "get": {
+                "tags": [
+                    "Frota - Usos"
+                ],
+                "summary": "Lista modelos de checklist",
+                "operationId": "c26eb1f9155289347201306ca874f9ee",
+                "responses": {
+                    "200": {
+                        "description": "Sucesso"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/SemPermissao"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Frota - Usos"
+                ],
+                "summary": "Cria modelo de checklist",
+                "operationId": "707ba464798ed388bd720e3d2e64cf49",
+                "requestBody": {
+                    "$ref": "#/components/requestBodies/ChecklistModelo"
+                },
+                "responses": {
+                    "201": {
+                        "description": "Criado"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/SemPermissao"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Validacao"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/conta/checklists/modelos/{id}": {
+            "put": {
+                "tags": [
+                    "Frota - Usos"
+                ],
+                "summary": "Atualiza modelo de checklist",
+                "operationId": "1a528de85dc93a86f5e9ef26a4814993",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/Id"
+                    }
+                ],
+                "requestBody": {
+                    "$ref": "#/components/requestBodies/ChecklistModelo"
+                },
+                "responses": {
+                    "200": {
+                        "description": "Sucesso"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NaoEncontrado"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Validacao"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Frota - Usos"
+                ],
+                "summary": "Remove modelo de checklist",
+                "operationId": "43a0c60b97e0b67440e50102a6c44746",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/Id"
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Removido"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NaoEncontrado"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/conta/usos/{id}/checklist": {
+            "get": {
+                "tags": [
+                    "Frota - Usos"
+                ],
+                "summary": "Checklists de saída e devolução da reserva",
+                "operationId": "2ba1da2a105721fdcd01019222aa0b55",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/Id"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Sucesso"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NaoEncontrado"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Frota - Usos"
+                ],
+                "summary": "Registra o checklist de saída ou de devolução (uma vez cada)",
+                "operationId": "d3035c70d247d669ea24d599b9e92045",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/Id"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "momento",
+                                    "itens"
+                                ],
+                                "properties": {
+                                    "momento": {
+                                        "type": "string",
+                                        "enum": [
+                                            "saida",
+                                            "devolucao"
+                                        ]
+                                    },
+                                    "checklist_modelo_id": {
+                                        "type": "integer",
+                                        "nullable": true
+                                    },
+                                    "itens": {
+                                        "type": "array",
+                                        "items": {
+                                            "required": [
+                                                "item"
+                                            ],
+                                            "properties": {
+                                                "item": {
+                                                    "type": "string",
+                                                    "maxLength": 40
+                                                },
+                                                "ok": {
+                                                    "type": "boolean"
+                                                },
+                                                "situacao": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "ok",
+                                                        "problema",
+                                                        "na"
+                                                    ]
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Criado"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NaoEncontrado"
+                    },
+                    "422": {
+                        "description": "Validação, reserva cancelada ou checklist já feito",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErroValidacao"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/conta/multas": {
+            "get": {
+                "tags": [
+                    "Frota - Multas e ocorrências"
+                ],
+                "summary": "Lista multas (paginado)",
+                "operationId": "e04dc28ab175af5585e0968f41d13a08",
+                "parameters": [
+                    {
+                        "name": "veiculo_conta_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "situacao",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "aberta",
+                                "paga",
+                                "recorrida"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 50
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Sucesso"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/SemPermissao"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Frota - Multas e ocorrências"
+                ],
+                "summary": "Registra multa",
+                "operationId": "3112dcb53f17900fe935b19034053f5e",
+                "requestBody": {
+                    "$ref": "#/components/requestBodies/Multa"
+                },
+                "responses": {
+                    "201": {
+                        "description": "Criada"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/SemPermissao"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Validacao"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/conta/multas/sugerir-responsavel": {
+            "get": {
+                "tags": [
+                    "Frota - Multas e ocorrências"
+                ],
+                "summary": "Sugere o motorista e a reserva do momento da multa",
+                "operationId": "59675bc63352d15dd64732498e111e2d",
+                "parameters": [
+                    {
+                        "name": "veiculo_conta_id",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "data_hora",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "date-time"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Sucesso"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Validacao"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/conta/multas/{id}": {
+            "put": {
+                "tags": [
+                    "Frota - Multas e ocorrências"
+                ],
+                "summary": "Atualiza multa (campos parciais)",
+                "operationId": "2e242518f453465ed94cb821e6261859",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/Id"
+                    }
+                ],
+                "requestBody": {
+                    "$ref": "#/components/requestBodies/Multa"
+                },
+                "responses": {
+                    "200": {
+                        "description": "Sucesso"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NaoEncontrado"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Validacao"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Frota - Multas e ocorrências"
+                ],
+                "summary": "Remove multa",
+                "operationId": "4f36e946b7704fdbc80860a593563ddc",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/Id"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Removida"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NaoEncontrado"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/conta/ocorrencias": {
+            "get": {
+                "tags": [
+                    "Frota - Multas e ocorrências"
+                ],
+                "summary": "Lista ocorrências e avarias",
+                "operationId": "e5a6d497ad72b348cea09f2b7fa8611b",
+                "parameters": [
+                    {
+                        "name": "tipo",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "acidente",
+                                "avaria",
+                                "dano",
+                                "mecanico",
+                                "uso"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "aberta",
+                                "em_analise",
+                                "aguardando_orcamento",
+                                "em_reparo",
+                                "concluida",
+                                "cancelada"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "veiculo_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "motorista_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "de",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "ate",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Sucesso"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Validacao"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Frota - Multas e ocorrências"
+                ],
+                "summary": "Registra ocorrência (qualquer papel da frota, inclusive motorista)",
+                "operationId": "ceaf15decfd35a6b579987098b194eb4",
+                "requestBody": {
+                    "$ref": "#/components/requestBodies/Ocorrencia"
+                },
+                "responses": {
+                    "201": {
+                        "description": "Criada"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Validacao"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/conta/ocorrencias/{id}": {
+            "put": {
+                "tags": [
+                    "Frota - Multas e ocorrências"
+                ],
+                "summary": "Atualiza ocorrência (administrador ou gestor)",
+                "operationId": "deab4ae7b92390b2d09788af09f89967",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/Id"
+                    }
+                ],
+                "requestBody": {
+                    "$ref": "#/components/requestBodies/Ocorrencia"
+                },
+                "responses": {
+                    "200": {
+                        "description": "Sucesso"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/SemPermissao"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NaoEncontrado"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Validacao"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Frota - Multas e ocorrências"
+                ],
+                "summary": "Remove ocorrência (administrador ou gestor)",
+                "operationId": "548a3d3f12e2745d01ffa71816c8f51e",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/Id"
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Removida"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/SemPermissao"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NaoEncontrado"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/conta/ocorrencias/{id}/fotos": {
+            "post": {
+                "tags": [
+                    "Frota - Multas e ocorrências"
+                ],
+                "summary": "Envia foto da ocorrência (antes ou depois do reparo)",
+                "operationId": "99c7d974ab5f475b87869fcbfaaacdd7",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/Id"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "required": [
+                                    "momento",
+                                    "arquivo"
+                                ],
+                                "properties": {
+                                    "momento": {
+                                        "type": "string",
+                                        "enum": [
+                                            "antes",
+                                            "depois"
+                                        ]
+                                    },
+                                    "arquivo": {
+                                        "description": "jpg, png ou webp, até 8 MB",
+                                        "type": "string",
+                                        "format": "binary"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Criada"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NaoEncontrado"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Validacao"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/conta/ocorrencias/fotos/{foto}": {
+            "delete": {
+                "tags": [
+                    "Frota - Multas e ocorrências"
+                ],
+                "summary": "Remove foto da ocorrência (administrador ou gestor)",
+                "operationId": "0a905ac846b53a485b95232829741fc8",
+                "parameters": [
+                    {
+                        "name": "foto",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Removida"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/SemPermissao"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NaoEncontrado"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/conta/alertas": {
+            "get": {
+                "tags": [
+                    "Frota - Relatórios"
+                ],
+                "summary": "Alertas da frota: CNH, checklists com problema, multas abertas e ocorrências pendentes",
+                "operationId": "681f129653c94ae6cbf5dbbb1306ca83",
+                "responses": {
+                    "200": {
+                        "description": "Sucesso"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/SemPermissao"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/conta/painel-frota": {
+            "get": {
+                "tags": [
+                    "Frota - Relatórios"
+                ],
+                "summary": "Disponibilidade dos veículos no período",
+                "operationId": "b87afe771009c617dc43d05346d3ed8d",
+                "parameters": [
+                    {
+                        "name": "de",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "ate",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Sucesso"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/SemPermissao"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Validacao"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/conta/relatorios": {
+            "get": {
+                "tags": [
+                    "Frota - Relatórios"
+                ],
+                "summary": "Lista os relatórios disponíveis",
+                "operationId": "af1435333dce10a61a84af4c839aed4e",
+                "responses": {
+                    "200": {
+                        "description": "Sucesso"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/SemPermissao"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/conta/relatorios/{tipo}": {
+            "get": {
+                "tags": [
+                    "Frota - Relatórios"
+                ],
+                "summary": "Dados de um relatório",
+                "operationId": "4af73405b57278ff96d7787310031878",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/TipoRelatorio"
+                    },
+                    {
+                        "name": "de",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "ate",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "veiculo_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "motorista_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "centro_custo_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "categoria_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Sucesso"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/SemPermissao"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NaoEncontrado"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Validacao"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/conta/relatorios/{tipo}/csv": {
+            "get": {
+                "tags": [
+                    "Frota - Relatórios"
+                ],
+                "summary": "Exporta o relatório em CSV (mesmos filtros)",
+                "operationId": "07d42a5adef0284b978c6224624e8198",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/TipoRelatorio"
+                    },
+                    {
+                        "name": "de",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "ate",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "veiculo_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "motorista_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "centro_custo_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "categoria_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Arquivo CSV",
+                        "content": {
+                            "text/csv": {}
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/SemPermissao"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NaoEncontrado"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/conta/veiculos/{id}/qr": {
+            "post": {
+                "tags": [
+                    "Frota - Cadastros"
+                ],
+                "summary": "Gera o QR Code do veículo na primeira vez; depois devolve o mesmo (token e url)",
+                "operationId": "c4f238fa5bb9df9479f64b4db34c94b4",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/Id"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Sucesso"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/SemPermissao"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NaoEncontrado"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/conta/qr/{token}": {
+            "get": {
+                "tags": [
+                    "Frota - Usos"
+                ],
+                "summary": "Resolve o QR Code lido para o veículo da frota",
+                "operationId": "67977f61c2ad9529cb7275592c3ee23a",
+                "parameters": [
+                    {
+                        "name": "token",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Sucesso"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "404": {
+                        "description": "QR Code não reconhecido para esta frota",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Erro"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/conta/hodometro/leitura": {
+            "post": {
+                "tags": [
+                    "Frota - Usos"
+                ],
+                "summary": "Lê o km na foto do hodômetro (IA); a pessoa confirma ou corrige",
+                "operationId": "0e7665d2e7525c8c1d4e879bb0cc37d3",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "required": [
+                                    "foto"
+                                ],
+                                "properties": {
+                                    "foto": {
+                                        "description": "Imagem até 5 MB",
+                                        "type": "string",
+                                        "format": "binary"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Km lido",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "km": {
+                                            "type": "integer",
+                                            "nullable": true
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Validacao"
+                    },
+                    "429": {
+                        "description": "Muitas requisições (20 por minuto)"
+                    },
+                    "502": {
+                        "description": "Não foi possível ler a foto agora",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Erro"
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "Leitura automática desativada",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Erro"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/health": {
+            "get": {
+                "tags": [
+                    "Operação"
+                ],
+                "summary": "Healthcheck: a aplicação responde e o banco está acessível (usado pelo deploy)",
+                "operationId": "0d30d09fa2ba99d49733beab9b1dbf24",
+                "responses": {
+                    "200": {
+                        "description": "Tudo certo",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "ok"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "Banco inacessível",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "erro"
+                                        },
+                                        "motivo": {
+                                            "type": "string",
+                                            "example": "banco"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/abastecimentos/{abastecimento}/{tipo}": {
+            "get": {
+                "tags": [
+                    "Mídia"
+                ],
+                "summary": "Foto do comprovante ou do hodômetro do abastecimento (URL assinada)",
+                "operationId": "e96f22cd4d41021a10ff5093603b4c4b",
+                "parameters": [
+                    {
+                        "name": "abastecimento",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "tipo",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "comprovante",
+                                "hodometro"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "expires",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "signature",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "A imagem",
+                        "content": {
+                            "image/*": {}
+                        }
+                    },
+                    "403": {
+                        "description": "Assinatura inválida ou expirada"
+                    },
+                    "404": {
+                        "description": "Não encontrado"
+                    }
+                }
+            }
+        },
+        "/ocorrencias/fotos/{foto}": {
+            "get": {
+                "tags": [
+                    "Mídia"
+                ],
+                "summary": "Foto de ocorrência (URL assinada)",
+                "operationId": "91cc40a77160afae20344f3c5975004c",
+                "parameters": [
+                    {
+                        "name": "foto",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "expires",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "signature",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "A imagem",
+                        "content": {
+                            "image/*": {}
+                        }
+                    },
+                    "403": {
+                        "description": "Assinatura inválida ou expirada"
+                    },
+                    "404": {
+                        "description": "Não encontrado"
+                    }
+                }
+            }
+        },
+        "/servicos/anexos/{anexo}": {
+            "get": {
+                "tags": [
+                    "Mídia"
+                ],
+                "summary": "Anexo de serviço: nota em PDF ou foto (URL assinada)",
+                "operationId": "b2f39f80b913e0024137251df7019991",
+                "parameters": [
+                    {
+                        "name": "anexo",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "expires",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "signature",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "O arquivo",
+                        "content": {
+                            "application/octet-stream": {}
+                        }
+                    },
+                    "403": {
+                        "description": "Assinatura inválida ou expirada"
+                    },
+                    "404": {
+                        "description": "Não encontrado"
+                    }
+                }
+            }
         }
     },
     "components": {
         "schemas": {
+            "Erro": {
+                "properties": {
+                    "message": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
             "ErroValidacao": {
                 "properties": {
                     "message": {
@@ -6382,10 +9455,350 @@
                 "type": "object"
             }
         },
+        "responses": {
+            "NaoAutenticado": {
+                "description": "Sem sessão válida (cookie mycar_sessao ou Bearer)",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/Erro"
+                        }
+                    }
+                }
+            },
+            "SemPermissao": {
+                "description": "Perfil, papel ou permissão não permite",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/Erro"
+                        }
+                    }
+                }
+            },
+            "NaoEncontrado": {
+                "description": "Não existe ou é de outra conta",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/Erro"
+                        }
+                    }
+                }
+            },
+            "Validacao": {
+                "description": "Erro de validação",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ErroValidacao"
+                        }
+                    }
+                }
+            }
+        },
+        "parameters": {
+            "Id": {
+                "name": "id",
+                "in": "path",
+                "required": true,
+                "schema": {
+                    "type": "integer"
+                }
+            },
+            "TipoRelatorio": {
+                "name": "tipo",
+                "in": "path",
+                "required": true,
+                "schema": {
+                    "type": "string",
+                    "enum": [
+                        "utilizacao",
+                        "quilometragem",
+                        "abastecimentos",
+                        "consumo",
+                        "despesas",
+                        "custos_veiculo",
+                        "custos_motorista",
+                        "manutencoes",
+                        "multas",
+                        "vencimentos",
+                        "ocorrencias",
+                        "centros"
+                    ]
+                }
+            }
+        },
+        "requestBodies": {
+            "DespesaAvulsa": {
+                "required": true,
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "required": [
+                                "categoria_id",
+                                "data",
+                                "valor"
+                            ],
+                            "properties": {
+                                "categoria_id": {
+                                    "description": "Categoria ativa da conta",
+                                    "type": "integer"
+                                },
+                                "veiculo_conta_id": {
+                                    "type": "integer",
+                                    "nullable": true
+                                },
+                                "motorista_id": {
+                                    "type": "integer",
+                                    "nullable": true
+                                },
+                                "centro_custo_id": {
+                                    "type": "integer",
+                                    "nullable": true
+                                },
+                                "data": {
+                                    "type": "string",
+                                    "format": "date"
+                                },
+                                "valor": {
+                                    "type": "number",
+                                    "exclusiveMinimum": true,
+                                    "minimum": 0
+                                },
+                                "descricao": {
+                                    "type": "string",
+                                    "nullable": true,
+                                    "maxLength": 160
+                                },
+                                "comprovante": {
+                                    "type": "string",
+                                    "nullable": true,
+                                    "maxLength": 80
+                                }
+                            },
+                            "type": "object"
+                        }
+                    }
+                }
+            },
+            "MotivoTrocaCentro": {
+                "required": true,
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "required": [
+                                "nome"
+                            ],
+                            "properties": {
+                                "nome": {
+                                    "description": "Único na conta",
+                                    "type": "string",
+                                    "maxLength": 120
+                                },
+                                "ativo": {
+                                    "type": "boolean"
+                                }
+                            },
+                            "type": "object"
+                        }
+                    }
+                }
+            },
+            "ChecklistModelo": {
+                "required": true,
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "required": [
+                                "nome",
+                                "momento",
+                                "itens"
+                            ],
+                            "properties": {
+                                "nome": {
+                                    "description": "Único na conta",
+                                    "type": "string",
+                                    "maxLength": 80
+                                },
+                                "momento": {
+                                    "type": "string",
+                                    "enum": [
+                                        "saida",
+                                        "devolucao",
+                                        "ambos"
+                                    ]
+                                },
+                                "ativo": {
+                                    "type": "boolean"
+                                },
+                                "itens": {
+                                    "type": "array",
+                                    "items": {
+                                        "required": [
+                                            "rotulo"
+                                        ],
+                                        "properties": {
+                                            "rotulo": {
+                                                "type": "string",
+                                                "maxLength": 80
+                                            },
+                                            "obrigatorio": {
+                                                "type": "boolean"
+                                            },
+                                            "chave": {
+                                                "type": "string",
+                                                "pattern": "^[a-z0-9-]+$",
+                                                "nullable": true,
+                                                "maxLength": 40
+                                            }
+                                        },
+                                        "type": "object"
+                                    },
+                                    "maxItems": 60,
+                                    "minItems": 1
+                                }
+                            },
+                            "type": "object"
+                        }
+                    }
+                }
+            },
+            "Multa": {
+                "description": "Na criação, veiculo_conta_id, data_hora e descricao são obrigatórios; na edição, todos são opcionais",
+                "required": true,
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "properties": {
+                                "veiculo_conta_id": {
+                                    "type": "integer"
+                                },
+                                "data_hora": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                },
+                                "descricao": {
+                                    "type": "string",
+                                    "maxLength": 160
+                                },
+                                "valor": {
+                                    "type": "number",
+                                    "nullable": true,
+                                    "minimum": 0
+                                },
+                                "pontos": {
+                                    "type": "integer",
+                                    "nullable": true,
+                                    "maximum": 40,
+                                    "minimum": 0
+                                },
+                                "situacao": {
+                                    "type": "string",
+                                    "enum": [
+                                        "aberta",
+                                        "paga",
+                                        "recorrida"
+                                    ]
+                                },
+                                "motorista_id": {
+                                    "type": "integer",
+                                    "nullable": true
+                                },
+                                "uso_veiculo_id": {
+                                    "type": "integer",
+                                    "nullable": true
+                                },
+                                "observacoes": {
+                                    "type": "string",
+                                    "nullable": true,
+                                    "maxLength": 1000
+                                }
+                            },
+                            "type": "object"
+                        }
+                    }
+                }
+            },
+            "Ocorrencia": {
+                "required": true,
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "required": [
+                                "veiculo_conta_id",
+                                "tipo",
+                                "data_hora",
+                                "descricao"
+                            ],
+                            "properties": {
+                                "veiculo_conta_id": {
+                                    "type": "integer"
+                                },
+                                "tipo": {
+                                    "type": "string",
+                                    "enum": [
+                                        "acidente",
+                                        "avaria",
+                                        "dano",
+                                        "mecanico",
+                                        "uso"
+                                    ]
+                                },
+                                "data_hora": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                },
+                                "local": {
+                                    "type": "string",
+                                    "nullable": true,
+                                    "maxLength": 160
+                                },
+                                "descricao": {
+                                    "type": "string",
+                                    "maxLength": 2000,
+                                    "minLength": 3
+                                },
+                                "uso_veiculo_id": {
+                                    "type": "integer",
+                                    "nullable": true
+                                },
+                                "motorista_id": {
+                                    "type": "integer",
+                                    "nullable": true
+                                },
+                                "prejuizo_estimado": {
+                                    "type": "number",
+                                    "nullable": true,
+                                    "minimum": 0
+                                },
+                                "valor_gasto": {
+                                    "type": "number",
+                                    "nullable": true,
+                                    "minimum": 0
+                                },
+                                "status": {
+                                    "type": "string",
+                                    "enum": [
+                                        "aberta",
+                                        "em_analise",
+                                        "aguardando_orcamento",
+                                        "em_reparo",
+                                        "concluida",
+                                        "cancelada"
+                                    ]
+                                }
+                            },
+                            "type": "object"
+                        }
+                    }
+                }
+            }
+        },
         "securitySchemes": {
             "bearerAuth": {
                 "type": "http",
-                "description": "Token retornado por POST /login",
+                "description": "Token da sessão; no navegador ele vai no cookie mycar_sessao",
                 "scheme": "bearer"
             }
         }
@@ -6450,6 +9863,22 @@
         {
             "name": "Mídia",
             "description": "Mídia"
+        },
+        {
+            "name": "Estética",
+            "description": "Estética"
+        },
+        {
+            "name": "Frota - Multas e ocorrências",
+            "description": "Frota - Multas e ocorrências"
+        },
+        {
+            "name": "Frota - Relatórios",
+            "description": "Frota - Relatórios"
+        },
+        {
+            "name": "Operação",
+            "description": "Operação"
         }
     ]
 }

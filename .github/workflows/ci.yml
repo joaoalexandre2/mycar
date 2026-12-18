@@ -34,6 +34,9 @@ jobs:
       - name: Dependências
         run: composer install --no-interaction --no-progress --prefer-dist
 
+      - name: Vulnerabilidades nas dependências
+        run: composer audit --no-interaction
+
       - name: Ambiente
         run: |
           cp .env.example .env
@@ -41,6 +44,78 @@ jobs:
 
       - name: Estilo (Pint)
         run: vendor/bin/pint --test
+
+      # Análise estática (Larastan). Os problemas antigos ficam em
+      # phpstan-baseline.neon; falha só com problema novo.
+      - name: Análise estática (Larastan)
+        run: vendor/bin/phpstan analyse --memory-limit=1G --no-progress
+
+      # O api-docs.json é o contrato que o frontend lê. Ele precisa bater com as
+      # anotações de app/OpenApi; o CoberturaOpenApiTest confere que toda rota está nele.
+      - name: Documentação da API em dia
+        run: |
+          php artisan l5-swagger:generate
+          if ! git diff --exit-code --stat storage/api-docs/api-docs.json; then
+            echo "::error::storage/api-docs/api-docs.json desatualizado. Rode 'php artisan l5-swagger:generate' e commite o arquivo."
+            exit 1
+          fi
+
+      - name: Testes
+        run: php artisan test
+
+  # A mesma suíte no MySQL 8, o banco de produção. O SQLite do job acima não tem
+  # trava de linha (lockForUpdate), modo estrito nem o limite de 2038 do TIMESTAMP.
+  # O deploy espera o workflow inteiro, então só sai com os dois jobs verdes.
+  testes-mysql:
+    name: Testes em MySQL
+    runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: ci
+          MYSQL_DATABASE: testing
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -pci"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+
+    env:
+      DB_CONNECTION: mysql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_DATABASE: testing
+      DB_USERNAME: root
+      DB_PASSWORD: ci
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: mbstring, pdo_mysql, fileinfo, gd
+          coverage: none
+
+      - name: Cache do Composer
+        uses: actions/cache@v4
+        with:
+          path: ~/.composer/cache
+          key: composer-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-
+
+      - name: Dependências
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Ambiente
+        run: |
+          cp .env.example .env
+          php artisan key:generate
 
       - name: Testes
         run: php artisan test

@@ -6,6 +6,7 @@ use App\Models\Concerns\PertenceAConta;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Validation\Rule;
 
 /**
  * Motorista da frota. Pode ser só um cadastro (user_id vazio) ou alguém com
@@ -14,6 +15,14 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Motorista extends Model
 {
     use PertenceAConta;
+
+    public const SEM_ACESSO = 'sem_acesso';
+
+    public const CONVITE_ENVIADO = 'convite_enviado';
+
+    public const ACESSO_ATIVO = 'ativo';
+
+    public const MENSAGENS_DE_CADASTRO = ['nome.unique' => 'Já existe um motorista com este nome.'];
 
     protected $table = 'motoristas';
 
@@ -24,9 +33,71 @@ class Motorista extends Model
         return ['cnh_validade' => 'date:Y-m-d', 'ativo' => 'boolean'];
     }
 
+    /**
+     * Regras do cadastro de motorista: as mesmas em Cadastros > Motoristas e ao
+     * criar o cadastro a partir de uma pessoa da frota. Tudo preso à conta atual.
+     *
+     * @return array<string, mixed>
+     */
+    public static function regrasDeCadastro(?int $ignorarId = null): array
+    {
+        return [
+            'nome' => [
+                'required',
+                'string',
+                'max:120',
+                Rule::unique('motoristas', 'nome')->where('conta_id', app('conta.atual'))->ignore($ignorarId),
+            ],
+            'telefone' => ['nullable', 'string', 'max:30'],
+            'cnh_numero' => ['nullable', 'string', 'max:20'],
+            'cnh_validade' => ['nullable', 'date'],
+            'ativo' => ['sometimes', 'boolean'],
+            'centro_custo_id' => ['nullable', 'integer', Rule::exists('centros_custo', 'id')->where('conta_id', app('conta.atual'))->where('ativo', true)],
+        ];
+    }
+
     public function usuario(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
+    }
+
+    /**
+     * Login ligado a este motorista, só se for da mesma conta (defesa extra:
+     * um user_id de outra conta nunca aparece nem conta como acesso).
+     */
+    public function loginDaConta(): ?User
+    {
+        $usuario = $this->usuario;
+
+        return $usuario && (int) $usuario->conta_id === (int) $this->conta_id ? $usuario : null;
+    }
+
+    /**
+     * Estado do acesso ao sistema, derivado do que já é guardado:
+     * - sem_acesso: nenhum login ligado;
+     * - convite_enviado: login criado, mas a pessoa ainda não entrou (ultimo_acesso_em vazio);
+     * - ativo: a pessoa já entrou no sistema pelo menos uma vez.
+     */
+    public function estadoDeAcesso(): string
+    {
+        $usuario = $this->loginDaConta();
+
+        if (!$usuario) {
+            return self::SEM_ACESSO;
+        }
+
+        return $usuario->ultimo_acesso_em ? self::ACESSO_ATIVO : self::CONVITE_ENVIADO;
+    }
+
+    /** Dados do motorista para a tela de cadastros, com o estado do acesso e o e-mail do login. */
+    public function paraLista(): array
+    {
+        $usuario = $this->loginDaConta();
+
+        return array_merge($this->attributesToArray(), [
+            'acesso' => $this->estadoDeAcesso(),
+            'acesso_email' => $usuario?->email,
+        ]);
     }
 
     public function centroCusto(): BelongsTo

@@ -31,6 +31,8 @@ class ImportadorUsosVeiculo
 
     public const MAX_LINHAS = 5000;
 
+    public function __construct(private readonly AgendaDaFrota $agenda) {}
+
     /**
      * @return array{erros: array<int, string>, resumo: array<string, mixed>|null}
      */
@@ -208,13 +210,15 @@ class ImportadorUsosVeiculo
                     $erros[] = "linha {$atual['linha']}: o km de saída ({$atual['km_saida']}) é menor que o km de chegada da linha {$anterior['linha']} ({$anterior['km_chegada']}); o hodômetro não anda para trás";
                 }
 
-                $existente = UsoVeiculo::with(['motorista', 'centroCusto'])
-                    ->sobrepostos($atual['saida'], $atual['chegada'])
-                    ->where('veiculo_conta_id', $atual['veiculo']->id)
-                    ->first();
+                // A mesma regra da reserva pela API: um carro em uso que passou do horário
+                // continua ocupado até voltar, e o motorista não fica em dois usos ao mesmo tempo.
+                $existente = $this->agenda->usoQueOcupa('veiculo_conta_id', $atual['veiculo']->id, $atual['saida'], $atual['chegada']);
 
                 if ($existente) {
                     $erros[] = "linha {$atual['linha']}: já existe um uso desse veículo na agenda: {$existente->quemUsa()}, {$existente->janelaEDetalhes('d/m/Y H:i')}";
+                } elseif ($atual['motorista'] instanceof Motorista
+                    && $doMotorista = $this->agenda->usoQueOcupa('motorista_id', $atual['motorista']->id, $atual['saida'], $atual['chegada'])) {
+                    $erros[] = "linha {$atual['linha']}: o motorista {$atual['motorista']->nome} já tem outro uso na agenda nesse horário: {$doMotorista->janelaEDetalhes('d/m/Y H:i')}";
                 }
             }
         }

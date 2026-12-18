@@ -21,6 +21,9 @@ class FotoEstetica extends Model
 
     protected $table = 'fotos_estetica';
 
+    // Caminho interno do arquivo não sai na API: a foto vai por URL assinada.
+    protected $hidden = ['caminho'];
+
     protected $fillable = ['atendimento_id', 'momento', 'caminho', 'user_id'];
 
     /** Link assinado e temporário para o navegador ver a foto (mesmo esquema do álbum da frota). */

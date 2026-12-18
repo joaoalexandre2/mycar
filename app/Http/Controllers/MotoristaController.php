@@ -2,13 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\ConviteMotoristaEmail;
 use App\Models\Motorista;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
-use Illuminate\Validation\Rule;
 
 /** Motoristas da frota. Isolados pela conta, via PertenceAConta. */
 class MotoristaController extends Controller
@@ -21,14 +22,17 @@ class MotoristaController extends Controller
             $query->where('ativo', true);
         }
 
-        return response()->json($query->get());
+        // O login vem junto (só as colunas do estado de acesso) para não consultar um por motorista.
+        $motoristas = $query->with('usuario:id,email,conta_id,ultimo_acesso_em')->get();
+
+        return response()->json($motoristas->map(fn (Motorista $m) => $m->paraLista())->values());
     }
 
     public function store(Request $request)
     {
         $motorista = Motorista::create($this->validar($request));
 
-        return response()->json($motorista, 201);
+        return response()->json($motorista->fresh()->paraLista(), 201);
     }
 
     public function update(Request $request, $id)
@@ -41,13 +45,14 @@ class MotoristaController extends Controller
 
         $motorista->update($this->validar($request, $motorista->id));
 
-        return response()->json($motorista->fresh());
+        return response()->json($motorista->fresh()->paraLista());
     }
 
     /**
      * Cria o login do motorista (papel motorista, e-mail já aceito pelo gestor)
-     * e envia o link para ele definir a própria senha, pelo mesmo fluxo de
-     * "esqueci minha senha". Repetir o convite só reenvia o link.
+     * e envia o convite com o link para ele definir a própria senha. O link usa
+     * o mesmo token da redefinição de senha, mas o e-mail tem texto de convite
+     * (quem recebe nunca pediu nada). Repetir o convite só reenvia o link.
      */
     public function convidar(Request $request, $id)
     {
@@ -59,7 +64,7 @@ class MotoristaController extends Controller
 
         $dados = $request->validate(['email' => ['required', 'email', 'max:255']]);
 
-        $usuario = $motorista->user_id ? User::find($motorista->user_id) : null;
+        $usuario = $motorista->loginDaConta();
 
         if (!$usuario) {
             if (User::where('email', $dados['email'])->exists()) {
@@ -80,11 +85,29 @@ class MotoristaController extends Controller
             $motorista->forceFill(['user_id' => $usuario->id])->save();
         } elseif ($usuario->email !== $dados['email']) {
             return response()->json(['message' => 'Este motorista já tem login com outro e-mail.'], 422);
+        } elseif ($usuario->ultimo_acesso_em) {
+            return response()->json(['message' => 'Este motorista já entra no sistema. Se esqueceu a senha, ele pode usar "Esqueci minha senha".'], 422);
         }
 
-        Password::sendResetLink(['email' => $usuario->email]);
+        $tokens = Password::broker()->getRepository();
 
-        return response()->json(['message' => "Convite enviado para {$usuario->email}.", 'user_id' => $usuario->id], 201);
+        // Mesmo intervalo do "esqueci minha senha": evita encher a caixa da pessoa com convites repetidos.
+        if ($tokens->recentlyCreatedToken($usuario)) {
+            return response()->json(['message' => 'Acabamos de enviar um convite para este motorista. Aguarde um minuto para reenviar.'], 429);
+        }
+
+        Mail::to($usuario->email)->send(new ConviteMotoristaEmail(
+            $usuario,
+            $usuario->urlParaDefinirSenha($tokens->create($usuario), convite: true),
+            $request->user()->name,
+            User::minutosParaExpirarLinkDeSenha(),
+        ));
+
+        return response()->json([
+            'message' => "Convite enviado para {$usuario->email}.",
+            'user_id' => $usuario->id,
+            'acesso' => Motorista::CONVITE_ENVIADO,
+        ], 201);
     }
 
     public function destroy($id)
@@ -109,21 +132,7 @@ class MotoristaController extends Controller
     /** @return array<string, mixed> */
     private function validar(Request $request, ?int $ignorarId = null): array
     {
-        return $request->validate([
-            'nome' => [
-                'required',
-                'string',
-                'max:120',
-                Rule::unique('motoristas', 'nome')->where('conta_id', app('conta.atual'))->ignore($ignorarId),
-            ],
-            'telefone' => ['nullable', 'string', 'max:30'],
-            'cnh_numero' => ['nullable', 'string', 'max:20'],
-            'cnh_validade' => ['nullable', 'date'],
-            'ativo' => ['sometimes', 'boolean'],
-            'centro_custo_id' => ['nullable', 'integer', Rule::exists('centros_custo', 'id')->where('conta_id', app('conta.atual'))->where('ativo', true)],
-        ], [
-            'nome.unique' => 'Já existe um motorista com este nome.',
-        ]);
+        return $request->validate(Motorista::regrasDeCadastro($ignorarId), Motorista::MENSAGENS_DE_CADASTRO);
     }
 
     private function naoEncontrado()

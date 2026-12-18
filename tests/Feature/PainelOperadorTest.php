@@ -136,15 +136,23 @@ class PainelOperadorTest extends TestCase
 
     public function test_busca_e_paginacao_da_lista_de_contas(): void
     {
-        [, $headers] = $this->autenticarAdmin();
+        [$admin, $headers] = $this->autenticarAdmin();
+
+        // Nomes fixos nos demais registros: com nomes do Faker, às vezes sai uma
+        // "Vanessa" ou um "Center" e a busca acha 2 contas em vez de 1.
+        $admin->forceFill(['name' => 'Operador do Painel', 'email' => 'operador@teste.local'])->save();
+        Oficina::whereKey($admin->oficina_id)->update(['nome' => 'Oficina do Operador']);
 
         User::factory()->create([
             'name' => 'Vanessa Lima',
             'email' => 'vanessa@exemplo.com',
             'oficina_id' => Oficina::factory()->create(['nome' => 'Auto Center Vanessa'])->id,
         ]);
-        User::factory()->count(3)->create([
-            'oficina_id' => Oficina::factory()->create()->id,
+        User::factory()->count(3)->sequence(fn ($s) => [
+            'name' => "Pessoa {$s->index}",
+            'email' => "pessoa{$s->index}@teste.local",
+        ])->create([
+            'oficina_id' => Oficina::factory()->create(['nome' => 'Oficina de Teste'])->id,
         ]);
 
         $this->getJson('/api/admin/contas?busca=vanessa', $headers)

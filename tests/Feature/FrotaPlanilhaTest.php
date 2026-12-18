@@ -248,6 +248,41 @@ class FrotaPlanilhaTest extends TestCase
         );
     }
 
+    public function test_recusa_uso_por_cima_de_carro_em_uso_que_ainda_nao_voltou(): void
+    {
+        // O carro saiu às 08:00 para voltar às 10:00 e não voltou: continua ocupado até a chegada.
+        $this->travelTo(FusoDaFrota::entrada('2026-10-16 12:00'));
+        $v = $this->veiculo();
+        UsoVeiculo::create([
+            'veiculo_conta_id' => $v->id,
+            'inicio_previsto' => FusoDaFrota::entrada('2026-10-15 08:00'), 'fim_previsto' => FusoDaFrota::entrada('2026-10-15 10:00'),
+            'saida_em' => FusoDaFrota::entrada('2026-10-15 08:00'), 'km_saida' => 100,
+            'status' => 'em_uso', 'origem' => 'agenda',
+        ]);
+
+        $r = $this->importar($this->planilha(['AAA1B25;15/10/2026;14:00;15/10/2026;16:00;100;200;;;']), [], 422);
+
+        $this->assertStringContainsString('já existe um uso desse veículo na agenda', $r->json('erros.0'));
+        $this->assertSame(1, UsoVeiculo::count());
+    }
+
+    public function test_recusa_motorista_que_ja_esta_em_outro_veiculo_no_horario(): void
+    {
+        $outro = $this->veiculo('BBB2C36');
+        $this->veiculo();
+        $motorista = Motorista::create(['nome' => 'Salsicha']);
+        UsoVeiculo::create([
+            'veiculo_conta_id' => $outro->id, 'motorista_id' => $motorista->id,
+            'inicio_previsto' => FusoDaFrota::entrada('2026-10-15 09:00'), 'fim_previsto' => FusoDaFrota::entrada('2026-10-15 11:00'),
+            'status' => 'agendado', 'origem' => 'agenda',
+        ]);
+
+        $r = $this->importar($this->planilha(['AAA1B25;15/10/2026;08:00;15/10/2026;10:00;100;200;Salsicha;;']), [], 422);
+
+        $this->assertStringContainsString('linha 2: o motorista Salsicha já tem outro uso na agenda nesse horário', $r->json('erros.0'));
+        $this->assertSame(1, UsoVeiculo::count());
+    }
+
     public function test_so_enxerga_os_veiculos_da_propria_conta(): void
     {
         [, $outra] = $this->autenticarConta('frota');

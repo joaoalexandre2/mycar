@@ -73,7 +73,7 @@ class CorrigirFusoAntigoTest extends TestCase
     {
         $agenda = $this->usoAntigo(['saida_em' => '2026-11-10 08:05:00', 'chegada_em' => '2026-11-10 11:50:00']);
         $planilha = $this->usoAntigo(['origem' => 'planilha', 'saida_em' => '2026-11-10 08:05:00', 'chegada_em' => '2026-11-10 11:50:00']);
-        $depoisDoCorte = $this->usoAntigo([], criado: '2099-01-01 00:00:00');
+        $depoisDoCorte = $this->usoAntigo([], criado: '2030-01-01 00:00:00');
 
         $this->artisan('frota:corrigir-fuso-antigo', ['--antes' => self::CORTE, '--executar' => true])->assertExitCode(0);
 

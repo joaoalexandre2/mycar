@@ -14,6 +14,9 @@ class SugestaoAnexo extends Model
 
     protected $table = 'sugestao_anexos';
 
+    // Caminho interno do arquivo não sai na API: o anexo vai por URL assinada.
+    protected $hidden = ['caminho'];
+
     protected $fillable = ['sugestao_id', 'caminho', 'mime', 'tamanho'];
 
     protected static function booted(): void
