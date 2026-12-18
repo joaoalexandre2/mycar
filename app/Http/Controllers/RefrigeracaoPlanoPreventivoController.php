@@ -77,6 +77,7 @@ class RefrigeracaoPlanoPreventivoController extends Controller
             'intervalo_horas' => ['nullable', 'integer', 'min:1', 'max:9999999'],
             'antecedencia_dias' => ['sometimes', 'integer', 'min:0', 'max:365'],
             'antecedencia_horas' => ['sometimes', 'integer', 'min:0', 'max:99999'],
+            'descricao' => ['nullable', 'string', 'max:2000'],
             'ativo' => ['sometimes', 'boolean'],
         ], [
             'nome.unique' => 'Já existe um plano com este nome.',
@@ -105,6 +106,7 @@ class RefrigeracaoPlanoPreventivoController extends Controller
         return [
             'id' => $p->id,
             'nome' => $p->nome,
+            'descricao' => $p->descricao,
             'modelo_id' => $p->modelo_id,
             'modelo' => $p->modelo?->nome,
             'intervalo_dias' => $p->intervalo_dias,

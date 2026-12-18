@@ -312,4 +312,93 @@ class RefrigeracaoEndpoints
         ],
     )]
     public function refrigeracaoRegistrarExecucao(): void {}
+
+    #[OA\Put(
+        path: '/conta/refrigeracao/equipamentos/{id}/execucoes/{execucaoId}',
+        summary: 'Corrige uma revisão registrada (administrador e gestor); o horímetro do equipamento só sobe',
+        tags: ['Refrigeração'],
+        security: [['bearerAuth' => []]],
+        parameters: [
+            new OA\Parameter(ref: '#/components/parameters/Id'),
+            new OA\Parameter(name: 'execucaoId', in: 'path', required: true, schema: new OA\Schema(type: 'integer')),
+        ],
+        responses: [
+            new OA\Response(response: 200, description: 'Sucesso'),
+            new OA\Response(ref: '#/components/responses/NaoAutenticado', response: 401),
+            new OA\Response(ref: '#/components/responses/SemPermissao', response: 403),
+            new OA\Response(ref: '#/components/responses/NaoEncontrado', response: 404),
+            new OA\Response(ref: '#/components/responses/Validacao', response: 422),
+        ],
+    )]
+    public function refrigeracaoAtualizarExecucao(): void {}
+
+    #[OA\Post(
+        path: '/conta/refrigeracao/equipamentos/{id}/corretivas',
+        summary: 'Registra manutenção corretiva do equipamento (administrador e gestor)',
+        tags: ['Refrigeração'],
+        security: [['bearerAuth' => []]],
+        parameters: [new OA\Parameter(ref: '#/components/parameters/Id')],
+        responses: [
+            new OA\Response(response: 201, description: 'Criado'),
+            new OA\Response(ref: '#/components/responses/NaoAutenticado', response: 401),
+            new OA\Response(ref: '#/components/responses/SemPermissao', response: 403),
+            new OA\Response(ref: '#/components/responses/NaoEncontrado', response: 404),
+            new OA\Response(ref: '#/components/responses/Validacao', response: 422),
+        ],
+    )]
+    public function refrigeracaoCriarCorretiva(): void {}
+
+    #[OA\Put(
+        path: '/conta/refrigeracao/equipamentos/{id}/corretivas/{corretivaId}',
+        summary: 'Atualiza manutenção corretiva (administrador e gestor)',
+        tags: ['Refrigeração'],
+        security: [['bearerAuth' => []]],
+        parameters: [
+            new OA\Parameter(ref: '#/components/parameters/Id'),
+            new OA\Parameter(name: 'corretivaId', in: 'path', required: true, schema: new OA\Schema(type: 'integer')),
+        ],
+        responses: [
+            new OA\Response(response: 200, description: 'Sucesso'),
+            new OA\Response(ref: '#/components/responses/NaoAutenticado', response: 401),
+            new OA\Response(ref: '#/components/responses/SemPermissao', response: 403),
+            new OA\Response(ref: '#/components/responses/NaoEncontrado', response: 404),
+            new OA\Response(ref: '#/components/responses/Validacao', response: 422),
+        ],
+    )]
+    public function refrigeracaoAtualizarCorretiva(): void {}
+
+    #[OA\Post(
+        path: '/conta/refrigeracao/equipamentos/{id}/estoque',
+        summary: 'Inclui item no inventário do equipamento (administrador e gestor)',
+        tags: ['Refrigeração'],
+        security: [['bearerAuth' => []]],
+        parameters: [new OA\Parameter(ref: '#/components/parameters/Id')],
+        responses: [
+            new OA\Response(response: 201, description: 'Criado'),
+            new OA\Response(ref: '#/components/responses/NaoAutenticado', response: 401),
+            new OA\Response(ref: '#/components/responses/SemPermissao', response: 403),
+            new OA\Response(ref: '#/components/responses/NaoEncontrado', response: 404),
+            new OA\Response(ref: '#/components/responses/Validacao', response: 422),
+        ],
+    )]
+    public function refrigeracaoCriarItemDeEstoque(): void {}
+
+    #[OA\Put(
+        path: '/conta/refrigeracao/equipamentos/{id}/estoque/{itemId}',
+        summary: 'Atualiza item do inventário, como a quantidade (administrador e gestor)',
+        tags: ['Refrigeração'],
+        security: [['bearerAuth' => []]],
+        parameters: [
+            new OA\Parameter(ref: '#/components/parameters/Id'),
+            new OA\Parameter(name: 'itemId', in: 'path', required: true, schema: new OA\Schema(type: 'integer')),
+        ],
+        responses: [
+            new OA\Response(response: 200, description: 'Sucesso'),
+            new OA\Response(ref: '#/components/responses/NaoAutenticado', response: 401),
+            new OA\Response(ref: '#/components/responses/SemPermissao', response: 403),
+            new OA\Response(ref: '#/components/responses/NaoEncontrado', response: 404),
+            new OA\Response(ref: '#/components/responses/Validacao', response: 422),
+        ],
+    )]
+    public function refrigeracaoAtualizarItemDeEstoque(): void {}
 }

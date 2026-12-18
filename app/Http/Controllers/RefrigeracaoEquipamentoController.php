@@ -2,7 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\RefrigeracaoCorretiva;
 use App\Models\RefrigeracaoEquipamento;
+use App\Models\RefrigeracaoEstoqueItem;
+use App\Models\RefrigeracaoExecucaoPreventiva;
 use App\Models\RefrigeracaoTransferencia;
 use App\Models\VeiculoConta;
 use Carbon\Carbon;
@@ -162,6 +165,7 @@ class RefrigeracaoEquipamentoController extends Controller
             'modelo_id' => ['nullable', 'integer', Rule::exists('refrigeracao_modelos', 'id')->where('conta_id', $conta)],
             'veiculo_conta_id' => ['nullable', 'integer', Rule::exists('veiculos_conta', 'id')->where('conta_id', $conta)],
             'identificacao' => ['nullable', 'string', 'max:40'],
+            'motorista' => ['nullable', 'string', 'max:80'],
             'numero_serie' => [
                 'nullable', 'string', 'max:60',
                 Rule::unique('refrigeracao_equipamentos', 'numero_serie')->where('conta_id', $conta)->ignore($ignorarId),
@@ -198,6 +202,7 @@ class RefrigeracaoEquipamentoController extends Controller
         return [
             'id' => $e->id,
             'identificacao' => $e->identificacao,
+            'motorista' => $e->motorista,
             'numero_serie' => $e->numero_serie,
             'fabricante' => $e->modelo?->fabricante?->nome,
             'modelo' => $e->modelo?->nome,
@@ -240,7 +245,53 @@ class RefrigeracaoEquipamentoController extends Controller
             'tensao_v' => $e->tensao_v,
             'observacoes' => $e->observacoes,
             'transferencias' => $transferencias,
+            'revisoes' => $this->revisoes($e),
+            'corretivas' => $this->corretivas($e),
+            'estoque' => $this->estoque($e),
         ];
+    }
+
+    /** Revisões (preventivas) já feitas, da mais recente para a mais antiga. @return list<array<string, mixed>> */
+    private function revisoes(RefrigeracaoEquipamento $e): array
+    {
+        return $e->execucoes()
+            ->with('plano:id,nome')
+            ->orderByDesc('realizado_em')
+            ->orderByDesc('id')
+            ->get()
+            ->map(fn (RefrigeracaoExecucaoPreventiva $x) => [
+                'id' => $x->id,
+                'plano_id' => $x->plano_id,
+                'plano' => $x->plano?->nome,
+                'realizado_em' => Carbon::make($x->realizado_em)?->toDateString(),
+                'horimetro' => $x->horimetro,
+                'oficina' => $x->oficina,
+                'custo' => $x->custo !== null ? (float) $x->custo : null,
+                'observacoes' => $x->observacoes,
+            ])
+            ->all();
+    }
+
+    /** Consertos fora do plano; os pendentes primeiro, depois do mais novo para o mais antigo. @return list<array<string, mixed>> */
+    private function corretivas(RefrigeracaoEquipamento $e): array
+    {
+        return $e->corretivas()
+            ->orderByRaw("situacao = 'pendente' desc")
+            ->orderByDesc('realizado_em')
+            ->orderByDesc('id')
+            ->get()
+            ->map(fn (RefrigeracaoCorretiva $c) => RefrigeracaoCorretivaController::formatar($c))
+            ->all();
+    }
+
+    /** @return list<array<string, mixed>> */
+    private function estoque(RefrigeracaoEquipamento $e): array
+    {
+        return $e->estoque()
+            ->orderBy('id')
+            ->get()
+            ->map(fn (RefrigeracaoEstoqueItem $i) => RefrigeracaoEstoqueController::formatar($i))
+            ->all();
     }
 
     private function nomeVeiculo(VeiculoConta $v): string

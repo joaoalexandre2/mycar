@@ -72,7 +72,12 @@ class RefrigeracaoPreventivaController extends Controller
 
             $horimetro = $dados['horimetro'] ?? null;
 
-            if ($horimetro !== null && $equipamento->horimetro !== null && $horimetro < $equipamento->horimetro) {
+            // Uma revisão antiga, lançada agora, traz o horímetro daquele dia: não pode recusá-la nem
+            // baixar o horímetro atual do equipamento (só a leitura de hoje em diante vale como atual).
+            $retroativa = isset($dados['realizado_em'])
+                && CarbonImmutable::parse($dados['realizado_em'])->startOfDay()->lt(now()->startOfDay());
+
+            if (!$retroativa && $horimetro !== null && $equipamento->horimetro !== null && $horimetro < $equipamento->horimetro) {
                 $mensagem = "O horímetro não pode ser menor que o registrado ({$equipamento->horimetro}h).";
 
                 return response()->json(['message' => $mensagem, 'errors' => ['horimetro' => [$mensagem]]], 422);
@@ -91,11 +96,51 @@ class RefrigeracaoPreventivaController extends Controller
                 'user_id' => $request->user()->id,
             ]);
 
-            if ($horimetro !== null) {
+            if ($horimetro !== null && ($equipamento->horimetro === null || $horimetro >= $equipamento->horimetro)) {
                 $equipamento->update(['horimetro' => $horimetro, 'horimetro_atualizado_em' => now()]);
             }
 
             return response()->json($this->linha($equipamento->fresh('modelo'), $plano, $execucao), 201);
+        });
+    }
+
+    /**
+     * Corrige uma revisão já registrada (data, horímetro, oficina, custo, observações).
+     * O horímetro do equipamento só sobe: corrigir uma revisão antiga não o rebaixa.
+     */
+    public function atualizarExecucao(Request $request, $id, $execucaoId): JsonResponse
+    {
+        $dados = $request->validate([
+            'realizado_em' => ['sometimes', 'date'],
+            'horimetro' => ['nullable', 'integer', 'min:0', 'max:9999999'],
+            'oficina' => ['nullable', 'string', 'max:120'],
+            'custo' => ['nullable', 'numeric', 'min:0', 'max:9999999999'],
+            'observacoes' => ['nullable', 'string', 'max:2000'],
+        ]);
+
+        return DB::transaction(function () use ($id, $execucaoId, $dados) {
+            $equipamento = RefrigeracaoEquipamento::whereKey($id)->lockForUpdate()->first();
+            $execucao = $equipamento
+                ? RefrigeracaoExecucaoPreventiva::where('equipamento_id', $equipamento->id)->find($execucaoId)
+                : null;
+
+            if (!$equipamento || !$execucao) {
+                return response()->json(['message' => 'Revisão não encontrada.'], 404);
+            }
+
+            if (isset($dados['realizado_em'])) {
+                $dados['realizado_em'] = CarbonImmutable::parse($dados['realizado_em'])->startOfDay();
+            }
+
+            $execucao->update($dados);
+
+            $horimetro = $execucao->horimetro;
+
+            if ($horimetro !== null && ($equipamento->horimetro === null || $horimetro > $equipamento->horimetro)) {
+                $equipamento->update(['horimetro' => $horimetro, 'horimetro_atualizado_em' => now()]);
+            }
+
+            return response()->json($this->linha($equipamento->fresh('modelo'), $execucao->plano, $execucao->fresh()));
         });
     }
 
