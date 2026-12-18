@@ -10540,6 +10540,192 @@
                     }
                 ]
             }
+        },
+        "/conta/veiculos/{id}/ficha": {
+            "get": {
+                "tags": [
+                    "Frota - Veículos"
+                ],
+                "summary": "Ficha do veículo: motorista atual, manual de revisões e inventário",
+                "operationId": "0eb0cadb083a57c24f1e16209a4ecb1d",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/Id"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Sucesso"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/SemPermissao"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NaoEncontrado"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Frota - Veículos"
+                ],
+                "summary": "Define o motorista atual e o manual de revisões (administrador e gestor)",
+                "operationId": "86487b21ff97c046adec812f626f313b",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/Id"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Sucesso"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/SemPermissao"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NaoEncontrado"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Validacao"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/conta/veiculos/{id}/inventario": {
+            "post": {
+                "tags": [
+                    "Frota - Veículos"
+                ],
+                "summary": "Inclui item no inventário do veículo (administrador e gestor)",
+                "operationId": "810865ecbce28c4a1d7a1599bd157c73",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/Id"
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Criado"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/SemPermissao"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NaoEncontrado"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Validacao"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/conta/veiculos/{id}/inventario/{itemId}": {
+            "put": {
+                "tags": [
+                    "Frota - Veículos"
+                ],
+                "summary": "Atualiza item do inventário do veículo (administrador e gestor)",
+                "operationId": "6d2992076abb5458e19326f8737ec581",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/Id"
+                    },
+                    {
+                        "name": "itemId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Sucesso"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/SemPermissao"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NaoEncontrado"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Validacao"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Frota - Veículos"
+                ],
+                "summary": "Remove item do inventário do veículo (administrador e gestor)",
+                "operationId": "cb91e5645f5d7f852558b31610b4a95a",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/Id"
+                    },
+                    {
+                        "name": "itemId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Sucesso"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/SemPermissao"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NaoEncontrado"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
         }
     },
     "components": {
@@ -11002,6 +11188,10 @@
         {
             "name": "Refrigeração",
             "description": "Refrigeração"
+        },
+        {
+            "name": "Frota - Veículos",
+            "description": "Frota - Veículos"
         }
     ]
 }

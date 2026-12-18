@@ -63,6 +63,7 @@ use App\Http\Controllers\SugestaoController;
 use App\Http\Controllers\UsoVeiculoController;
 use App\Http\Controllers\UsoVeiculoImportController;
 use App\Http\Controllers\VeiculoController;
+use App\Http\Controllers\VeiculoFichaController;
 use App\Http\Controllers\VeiculoPecaController;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
@@ -285,6 +286,8 @@ Route::middleware('auth.token')->group(function () {
         Route::get('/usos', [UsoVeiculoController::class, 'index']);
         Route::post('/usos', [UsoVeiculoController::class, 'store']);
         Route::get('/usos/{id}', [UsoVeiculoController::class, 'show'])->whereNumber('id');
+        // Ficha do veículo (motorista atual, manual de revisões, inventário): todos da frota leem.
+        Route::get('/veiculos/{id}/ficha', [VeiculoFichaController::class, 'show']);
         Route::post('/usos/{id}/cancelar', [UsoVeiculoController::class, 'cancelar']);
         Route::post('/usos/{id}/saida', [UsoVeiculoController::class, 'saida'])->middleware('throttle:60,1');
         Route::post('/usos/{id}/chegada', [UsoVeiculoController::class, 'chegada'])->middleware('throttle:60,1');
@@ -360,6 +363,10 @@ Route::middleware('auth.token')->group(function () {
         Route::put('/usos/{id}', [UsoVeiculoController::class, 'update']);
         Route::delete('/usos/{id}', [UsoVeiculoController::class, 'destroy']);
         Route::put('/veiculos/{id}/km', [UsoVeiculoController::class, 'definirKm']);
+        Route::put('/veiculos/{id}/ficha', [VeiculoFichaController::class, 'update']);
+        Route::post('/veiculos/{id}/inventario', [VeiculoFichaController::class, 'criarItem']);
+        Route::put('/veiculos/{id}/inventario/{itemId}', [VeiculoFichaController::class, 'atualizarItem']);
+        Route::delete('/veiculos/{id}/inventario/{itemId}', [VeiculoFichaController::class, 'removerItem']);
     });
 
     // Ocorrências da frota: qualquer usuário da frota registra e acompanha (o motorista só as dele).
