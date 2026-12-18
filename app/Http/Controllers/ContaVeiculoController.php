@@ -27,7 +27,8 @@ class ContaVeiculoController extends Controller
 
     public function index(Request $request)
     {
-        $query = $this->aplicarBusca(VeiculoConta::query(), $request->query('busca'));
+        // O nome do motorista atual vai junto (frota); sem motorista, "motorista" vem null.
+        $query = $this->aplicarBusca(VeiculoConta::query()->with('motorista:id,nome'), $request->query('busca'));
 
         if ($request->boolean('all')) {
             return response()->json($query->orderBy('marca')->orderBy('modelo')->get()->append(self::KM_CONHECIDA));
@@ -71,7 +72,7 @@ class ContaVeiculoController extends Controller
 
     public function show($id)
     {
-        $veiculo = VeiculoConta::find($id);
+        $veiculo = VeiculoConta::with('motorista:id,nome')->find($id);
 
         if (!$veiculo) {
             return $this->naoEncontrado();

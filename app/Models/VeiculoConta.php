@@ -104,6 +104,22 @@ class VeiculoConta extends Model
         return $this->belongsTo(CentroCusto::class);
     }
 
+    /**
+     * Motorista atual do veículo (frota), escolhido na ficha.
+     *
+     * @return BelongsTo<Motorista, $this>
+     */
+    public function motorista(): BelongsTo
+    {
+        return $this->belongsTo(Motorista::class);
+    }
+
+    /** @return HasMany<VeiculoInventarioItem, $this> */
+    public function inventario(): HasMany
+    {
+        return $this->hasMany(VeiculoInventarioItem::class);
+    }
+
     public function documentos(): HasMany
     {
         return $this->hasMany(Documento::class, 'veiculo_conta_id');
