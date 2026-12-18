@@ -9220,6 +9220,304 @@
                 ]
             }
         },
+        "/conta/pneus": {
+            "get": {
+                "tags": [
+                    "Pneus"
+                ],
+                "summary": "Lista pneus (filtros: situação, veículo)",
+                "operationId": "c9136fcbf083e4d6d0efb1ab70bd3f4f",
+                "responses": {
+                    "200": {
+                        "description": "Sucesso"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/SemPermissao"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Pneus"
+                ],
+                "summary": "Cadastra pneu no estoque (só administrador e gestor)",
+                "operationId": "24f36e1e26a9fb34f0db281784517894",
+                "responses": {
+                    "201": {
+                        "description": "Criado"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/SemPermissao"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Validacao"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/conta/pneus/{id}": {
+            "get": {
+                "tags": [
+                    "Pneus"
+                ],
+                "summary": "Mostra o pneu com histórico e medições",
+                "operationId": "e200aa871d95a9d21e8364b9c99cab7a",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/Id"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Sucesso"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/SemPermissao"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NaoEncontrado"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Pneus"
+                ],
+                "summary": "Atualiza os dados do pneu (só administrador e gestor)",
+                "operationId": "00f28843b00286ad7c0e40a544d88a23",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/Id"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Sucesso"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/SemPermissao"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NaoEncontrado"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Validacao"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/conta/pneus/{id}/montar": {
+            "post": {
+                "tags": [
+                    "Pneus"
+                ],
+                "summary": "Monta um pneu do estoque numa posição do veículo",
+                "operationId": "81e318e829d9747e1d58e9e474d447e2",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/Id"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Sucesso"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/SemPermissao"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NaoEncontrado"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Validacao"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/conta/pneus/{id}/rodizio": {
+            "post": {
+                "tags": [
+                    "Pneus"
+                ],
+                "summary": "Troca a posição do pneu (troca com o que ocupa a posição)",
+                "operationId": "f95d2bc816cdd76c64652de21023ee1f",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/Id"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Sucesso"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/SemPermissao"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NaoEncontrado"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Validacao"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/conta/pneus/{id}/desmontar": {
+            "post": {
+                "tags": [
+                    "Pneus"
+                ],
+                "summary": "Desmonta o pneu para estoque, recapagem ou sucata",
+                "operationId": "b523c1a6f62d01fcba2d6efebb1bc9c8",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/Id"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Sucesso"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/SemPermissao"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NaoEncontrado"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Validacao"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/conta/pneus/{id}/retorno-recapagem": {
+            "post": {
+                "tags": [
+                    "Pneus"
+                ],
+                "summary": "Registra a volta do pneu da recapagem",
+                "operationId": "46b40ebd38a363724138e26e1010a69c",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/Id"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Sucesso"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/SemPermissao"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NaoEncontrado"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Validacao"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/conta/pneus/{id}/medicoes": {
+            "post": {
+                "tags": [
+                    "Pneus"
+                ],
+                "summary": "Registra medição de sulco e/ou pressão",
+                "operationId": "7149d4175aa04895198a8d83fe721d8b",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/Id"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Sucesso"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/SemPermissao"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NaoEncontrado"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Validacao"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
         "/health": {
             "get": {
                 "tags": [
@@ -10488,6 +10786,10 @@
         {
             "name": "Frota - Relatórios",
             "description": "Frota - Relatórios"
+        },
+        {
+            "name": "Pneus",
+            "description": "Pneus"
         },
         {
             "name": "Operação",
