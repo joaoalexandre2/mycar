@@ -43,6 +43,8 @@ class UsoVeiculo extends Model
         'inicio_previsto',
         'fim_previsto',
         'finalidade',
+        'origem_local',
+        'destino_local',
         'status',
         'km_saida',
         'km_chegada',
@@ -96,6 +98,7 @@ class UsoVeiculo extends Model
         });
     }
 
+    /** @return BelongsTo<VeiculoConta, $this> */
     public function veiculo(): BelongsTo
     {
         return $this->belongsTo(VeiculoConta::class, 'veiculo_conta_id');
@@ -148,6 +151,7 @@ class UsoVeiculo extends Model
         return $this->belongsTo(User::class, 'chegada_por_user_id');
     }
 
+    /** @return BelongsTo<Motorista, $this> */
     public function motorista(): BelongsTo
     {
         return $this->belongsTo(Motorista::class);

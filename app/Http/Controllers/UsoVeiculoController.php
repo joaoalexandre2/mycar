@@ -175,7 +175,7 @@ class UsoVeiculoController extends Controller
 
         // Em andamento: o veículo e o início já aconteceram; só ajusta o resto.
         if ($uso->status === 'em_uso') {
-            $dados = array_intersect_key($dados, array_flip(['fim_previsto', 'finalidade', 'observacoes', 'motorista_id', 'centro_custo_id']));
+            $dados = array_intersect_key($dados, array_flip(['fim_previsto', 'finalidade', 'origem_local', 'destino_local', 'observacoes', 'motorista_id', 'centro_custo_id']));
             $dados += ['inicio_previsto' => $uso->inicio_previsto, 'veiculo_conta_id' => $uso->veiculo_conta_id];
         }
 
@@ -334,6 +334,12 @@ class UsoVeiculoController extends Controller
 
             $veiculo = VeiculoConta::whereKey($uso->veiculo_conta_id)->lockForUpdate()->first();
 
+            // Mesma ordem de travas da reserva (veículo, depois motorista): duas saídas do mesmo
+            // motorista em carros diferentes ficam em fila em vez de passarem juntas pela checagem abaixo.
+            if ($uso->motorista_id) {
+                Motorista::whereKey($uso->motorista_id)->lockForUpdate()->first();
+            }
+
             if (!$uso->motorista) {
                 return response()->json(['message' => 'Esta reserva não tem motorista. Edite a reserva e informe quem vai dirigir.'], 422);
             }
@@ -342,9 +348,11 @@ class UsoVeiculoController extends Controller
                 return response()->json(['message' => $motivo], 422);
             }
 
+            // lockForUpdate: leitura do valor mais recente, não do snapshot aberto antes das travas.
             $emUso = UsoVeiculo::with('motorista')
                 ->where('veiculo_conta_id', $uso->veiculo_conta_id)
                 ->where('status', 'em_uso')
+                ->lockForUpdate()
                 ->first();
 
             if ($emUso) {
@@ -360,6 +368,7 @@ class UsoVeiculoController extends Controller
                 ->where('motorista_id', $uso->motorista_id)
                 ->where('status', 'em_uso')
                 ->where('id', '!=', $uso->id)
+                ->lockForUpdate()
                 ->first();
 
             if ($viagemAberta) {
@@ -623,6 +632,8 @@ class UsoVeiculoController extends Controller
             'inicio_previsto' => ['required', 'date'],
             'fim_previsto' => ['required', 'date', 'after:inicio_previsto'],
             'finalidade' => ['nullable', 'string', 'max:160'],
+            'origem_local' => ['nullable', 'string', 'max:160'],
+            'destino_local' => ['nullable', 'string', 'max:160'],
             'observacoes' => ['nullable', 'string', 'max:2000'],
         ], [
             'fim_previsto.after' => 'O fim da reserva precisa ser depois do início.',
@@ -813,6 +824,8 @@ class UsoVeiculoController extends Controller
             'inicio_previsto' => FusoDaFrota::saida($uso->inicio_previsto),
             'fim_previsto' => FusoDaFrota::saida($uso->fim_previsto),
             'finalidade' => $uso->finalidade,
+            'origem_local' => $uso->origem_local,
+            'destino_local' => $uso->destino_local,
             'status' => $uso->status,
             'km_saida' => $uso->km_saida,
             'km_chegada' => $uso->km_chegada,

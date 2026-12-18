@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\CategoriaDespesa;
 use App\Models\Despesa;
+use App\Models\UsoVeiculo;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -131,9 +132,10 @@ class DespesaAvulsaController extends Controller
     {
         $conta = app('conta.atual');
 
-        return $request->validate([
+        $dados = $request->validate([
             'categoria_id' => ['required', 'integer', Rule::exists('categorias_despesa', 'id')->where('conta_id', $conta)->where('ativo', true)],
             'veiculo_conta_id' => ['nullable', 'integer', Rule::exists('veiculos_conta', 'id')->where('conta_id', $conta)],
+            'uso_veiculo_id' => ['nullable', 'integer', Rule::exists('usos_veiculo', 'id')->where('conta_id', $conta)],
             'motorista_id' => ['nullable', 'integer', Rule::exists('motoristas', 'id')->where('conta_id', $conta)],
             'centro_custo_id' => ['nullable', 'integer', Rule::exists('centros_custo', 'id')->where('conta_id', $conta)],
             'data' => ['required', 'date'],
@@ -141,6 +143,13 @@ class DespesaAvulsaController extends Controller
             'descricao' => ['nullable', 'string', 'max:160'],
             'comprovante' => ['nullable', 'string', 'max:80'],
         ]);
+
+        // Despesa de uma viagem leva o veículo da viagem, para não haver veículo divergente.
+        if (!empty($dados['uso_veiculo_id'])) {
+            $dados['veiculo_conta_id'] = UsoVeiculo::whereKey($dados['uso_veiculo_id'])->value('veiculo_conta_id');
+        }
+
+        return $dados;
     }
 
     private function formatar(Despesa $d): array
