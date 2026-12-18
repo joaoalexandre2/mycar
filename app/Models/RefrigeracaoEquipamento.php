@@ -25,6 +25,7 @@ class RefrigeracaoEquipamento extends Model
         'modelo_id',
         'veiculo_conta_id',
         'identificacao',
+        'motorista',
         'numero_serie',
         'ano_fabricacao',
         'data_aquisicao',
@@ -60,6 +61,24 @@ class RefrigeracaoEquipamento extends Model
     public function veiculo(): BelongsTo
     {
         return $this->belongsTo(VeiculoConta::class, 'veiculo_conta_id');
+    }
+
+    /** @return HasMany<RefrigeracaoCorretiva, $this> */
+    public function corretivas(): HasMany
+    {
+        return $this->hasMany(RefrigeracaoCorretiva::class, 'equipamento_id');
+    }
+
+    /** @return HasMany<RefrigeracaoEstoqueItem, $this> */
+    public function estoque(): HasMany
+    {
+        return $this->hasMany(RefrigeracaoEstoqueItem::class, 'equipamento_id');
+    }
+
+    /** @return HasMany<RefrigeracaoExecucaoPreventiva, $this> */
+    public function execucoes(): HasMany
+    {
+        return $this->hasMany(RefrigeracaoExecucaoPreventiva::class, 'equipamento_id');
     }
 
     /** @return HasMany<RefrigeracaoTransferencia, $this> */

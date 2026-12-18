@@ -15,6 +15,7 @@ class RefrigeracaoPlanoPreventivo extends Model
 
     protected $fillable = [
         'nome',
+        'descricao',
         'modelo_id',
         'intervalo_dias',
         'intervalo_horas',

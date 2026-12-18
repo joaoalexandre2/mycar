@@ -10336,6 +10336,210 @@
                     }
                 ]
             }
+        },
+        "/conta/refrigeracao/equipamentos/{id}/execucoes/{execucaoId}": {
+            "put": {
+                "tags": [
+                    "Refrigeração"
+                ],
+                "summary": "Corrige uma revisão registrada (administrador e gestor); o horímetro do equipamento só sobe",
+                "operationId": "1af760c7853f1697f596c6c8266c26ce",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/Id"
+                    },
+                    {
+                        "name": "execucaoId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Sucesso"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/SemPermissao"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NaoEncontrado"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Validacao"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/conta/refrigeracao/equipamentos/{id}/corretivas": {
+            "post": {
+                "tags": [
+                    "Refrigeração"
+                ],
+                "summary": "Registra manutenção corretiva do equipamento (administrador e gestor)",
+                "operationId": "d1c11c40b7facf78b73e0a78a597ed8e",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/Id"
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Criado"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/SemPermissao"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NaoEncontrado"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Validacao"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/conta/refrigeracao/equipamentos/{id}/corretivas/{corretivaId}": {
+            "put": {
+                "tags": [
+                    "Refrigeração"
+                ],
+                "summary": "Atualiza manutenção corretiva (administrador e gestor)",
+                "operationId": "bdcaa9f361ae75f0a41c0fa89593801f",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/Id"
+                    },
+                    {
+                        "name": "corretivaId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Sucesso"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/SemPermissao"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NaoEncontrado"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Validacao"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/conta/refrigeracao/equipamentos/{id}/estoque": {
+            "post": {
+                "tags": [
+                    "Refrigeração"
+                ],
+                "summary": "Inclui item no inventário do equipamento (administrador e gestor)",
+                "operationId": "a86592118516fe86addd89d54ce73c5b",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/Id"
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Criado"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/SemPermissao"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NaoEncontrado"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Validacao"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/conta/refrigeracao/equipamentos/{id}/estoque/{itemId}": {
+            "put": {
+                "tags": [
+                    "Refrigeração"
+                ],
+                "summary": "Atualiza item do inventário, como a quantidade (administrador e gestor)",
+                "operationId": "c13d1330d36da9424d2f88adbb27b243",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/Id"
+                    },
+                    {
+                        "name": "itemId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Sucesso"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/SemPermissao"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NaoEncontrado"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Validacao"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
         }
     },
     "components": {
