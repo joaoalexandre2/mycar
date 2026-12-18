@@ -15,6 +15,7 @@ class RefrigeracaoModelo extends Model
 
     protected $fillable = ['fabricante_id', 'nome'];
 
+    /** @return BelongsTo<RefrigeracaoFabricante, $this> */
     public function fabricante(): BelongsTo
     {
         return $this->belongsTo(RefrigeracaoFabricante::class, 'fabricante_id');

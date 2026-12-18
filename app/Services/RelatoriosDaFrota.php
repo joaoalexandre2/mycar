@@ -502,7 +502,11 @@ class RelatoriosDaFrota
         ], $linhas];
     }
 
-    /** Usos concluídos que saíram no período, com os filtros de veículo, motorista e centro. */
+    /**
+     * Usos concluídos que saíram no período, com os filtros de veículo, motorista e centro.
+     *
+     * @return Builder<UsoVeiculo>
+     */
     private function usosConcluidos(array $f): Builder
     {
         return $this->limitesUtc($f, 'saida_em', UsoVeiculo::query()

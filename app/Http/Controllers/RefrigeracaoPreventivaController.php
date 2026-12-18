@@ -6,6 +6,7 @@ use App\Models\RefrigeracaoEquipamento;
 use App\Models\RefrigeracaoExecucaoPreventiva;
 use App\Models\RefrigeracaoPlanoPreventivo;
 use App\Services\Refrigeracao\CalculoPreventiva;
+use Carbon\Carbon;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -126,16 +127,16 @@ class RefrigeracaoPreventivaController extends Controller
     /** @return array<string, mixed> */
     private function linha(RefrigeracaoEquipamento $e, RefrigeracaoPlanoPreventivo $p, ?RefrigeracaoExecucaoPreventiva $ultima): array
     {
-        $base = $ultima?->realizado_em
-            ?? $e->data_instalacao
-            ?? $e->data_aquisicao;
+        $base = Carbon::make($ultima->realizado_em ?? null)
+            ?? Carbon::make($e->data_instalacao)
+            ?? Carbon::make($e->data_aquisicao);
 
         $r = CalculoPreventiva::avaliar(
             $p,
             $base,
             $ultima?->horimetro,
             $e->horimetro,
-            $e->horimetro_atualizado_em,
+            Carbon::make($e->horimetro_atualizado_em),
             now(),
         );
 

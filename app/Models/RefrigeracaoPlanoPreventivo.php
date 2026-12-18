@@ -28,6 +28,7 @@ class RefrigeracaoPlanoPreventivo extends Model
         return ['ativo' => 'boolean'];
     }
 
+    /** @return BelongsTo<RefrigeracaoModelo, $this> */
     public function modelo(): BelongsTo
     {
         return $this->belongsTo(RefrigeracaoModelo::class, 'modelo_id');

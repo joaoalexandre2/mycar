@@ -32,11 +32,13 @@ class RefrigeracaoExecucaoPreventiva extends Model
         ];
     }
 
+    /** @return BelongsTo<RefrigeracaoEquipamento, $this> */
     public function equipamento(): BelongsTo
     {
         return $this->belongsTo(RefrigeracaoEquipamento::class, 'equipamento_id');
     }
 
+    /** @return BelongsTo<RefrigeracaoPlanoPreventivo, $this> */
     public function plano(): BelongsTo
     {
         return $this->belongsTo(RefrigeracaoPlanoPreventivo::class, 'plano_id');

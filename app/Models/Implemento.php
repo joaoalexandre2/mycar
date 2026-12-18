@@ -20,6 +20,7 @@ class Implemento extends Model
         return ['ativo' => 'boolean'];
     }
 
+    /** @return BelongsTo<VeiculoConta, $this> */
     public function veiculo(): BelongsTo
     {
         return $this->belongsTo(VeiculoConta::class, 'veiculo_conta_id');

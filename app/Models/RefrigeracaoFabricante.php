@@ -15,6 +15,7 @@ class RefrigeracaoFabricante extends Model
 
     protected $fillable = ['nome'];
 
+    /** @return HasMany<RefrigeracaoModelo, $this> */
     public function modelos(): HasMany
     {
         return $this->hasMany(RefrigeracaoModelo::class, 'fabricante_id');

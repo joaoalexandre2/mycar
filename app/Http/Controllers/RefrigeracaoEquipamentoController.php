@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\RefrigeracaoEquipamento;
 use App\Models\RefrigeracaoTransferencia;
 use App\Models\VeiculoConta;
+use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -217,7 +218,7 @@ class RefrigeracaoEquipamentoController extends Controller
             ->get()
             ->map(fn (RefrigeracaoTransferencia $t) => [
                 'id' => $t->id,
-                'realizado_em' => $t->realizado_em?->format('Y-m-d H:i'),
+                'realizado_em' => Carbon::make($t->realizado_em)?->format('Y-m-d H:i'),
                 'de' => $t->veiculoOrigem ? $this->nomeVeiculo($t->veiculoOrigem) : 'Estoque',
                 'para' => $t->veiculoDestino ? $this->nomeVeiculo($t->veiculoDestino) : 'Estoque',
                 'horimetro' => $t->horimetro,

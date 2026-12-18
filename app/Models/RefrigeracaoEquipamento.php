@@ -50,16 +50,19 @@ class RefrigeracaoEquipamento extends Model
         ];
     }
 
+    /** @return BelongsTo<RefrigeracaoModelo, $this> */
     public function modelo(): BelongsTo
     {
         return $this->belongsTo(RefrigeracaoModelo::class, 'modelo_id');
     }
 
+    /** @return BelongsTo<VeiculoConta, $this> */
     public function veiculo(): BelongsTo
     {
         return $this->belongsTo(VeiculoConta::class, 'veiculo_conta_id');
     }
 
+    /** @return HasMany<RefrigeracaoTransferencia, $this> */
     public function transferencias(): HasMany
     {
         return $this->hasMany(RefrigeracaoTransferencia::class, 'equipamento_id');

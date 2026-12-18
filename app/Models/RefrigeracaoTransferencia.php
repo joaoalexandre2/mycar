@@ -29,21 +29,25 @@ class RefrigeracaoTransferencia extends Model
         return ['realizado_em' => 'datetime'];
     }
 
+    /** @return BelongsTo<RefrigeracaoEquipamento, $this> */
     public function equipamento(): BelongsTo
     {
         return $this->belongsTo(RefrigeracaoEquipamento::class, 'equipamento_id');
     }
 
+    /** @return BelongsTo<VeiculoConta, $this> */
     public function veiculoOrigem(): BelongsTo
     {
         return $this->belongsTo(VeiculoConta::class, 'veiculo_origem_id');
     }
 
+    /** @return BelongsTo<VeiculoConta, $this> */
     public function veiculoDestino(): BelongsTo
     {
         return $this->belongsTo(VeiculoConta::class, 'veiculo_destino_id');
     }
 
+    /** @return BelongsTo<User, $this> */
     public function usuario(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
