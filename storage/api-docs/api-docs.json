@@ -9425,6 +9425,619 @@
                     }
                 }
             }
+        },
+        "/conta/implementos": {
+            "get": {
+                "tags": [
+                    "Frota - Cadastros"
+                ],
+                "summary": "Lista implementos (baú, carroceria...) presos a caminhões",
+                "operationId": "b7cd47416f3a197f546474989d2cef89",
+                "responses": {
+                    "200": {
+                        "description": "Sucesso"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/SemPermissao"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Frota - Cadastros"
+                ],
+                "summary": "Cadastra implemento (só administrador e gestor; vinculado a caminhão)",
+                "operationId": "e5606292366ee2bcfac4029c02d31660",
+                "responses": {
+                    "201": {
+                        "description": "Criado"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/SemPermissao"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Validacao"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/conta/implementos/{id}": {
+            "put": {
+                "tags": [
+                    "Frota - Cadastros"
+                ],
+                "summary": "Atualiza implemento (só administrador e gestor)",
+                "operationId": "7f475cd29fb9bb8d0bc42de84c9d8e46",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/Id"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Sucesso"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/SemPermissao"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NaoEncontrado"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Validacao"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Frota - Cadastros"
+                ],
+                "summary": "Remove implemento (só administrador e gestor)",
+                "operationId": "0b4fa43271362fe72004df4975f36416",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/Id"
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Removido"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/SemPermissao"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NaoEncontrado"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/conta/refrigeracao/fabricantes": {
+            "get": {
+                "tags": [
+                    "Refrigeração"
+                ],
+                "summary": "Lista fabricantes de refrigeração",
+                "operationId": "c89ae4e71c7cf3ae8dc6b9a7251bdcce",
+                "responses": {
+                    "200": {
+                        "description": "Sucesso"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/SemPermissao"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Refrigeração"
+                ],
+                "summary": "Cadastra fabricante (administrador e gestor)",
+                "operationId": "574bc01a332de7d08874c0fd45bfe982",
+                "responses": {
+                    "201": {
+                        "description": "Criado"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/SemPermissao"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Validacao"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/conta/refrigeracao/fabricantes/{id}": {
+            "put": {
+                "tags": [
+                    "Refrigeração"
+                ],
+                "summary": "Atualiza fabricante (administrador e gestor)",
+                "operationId": "f46031284fa9451a06fe6a969f2996b8",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/Id"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Sucesso"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/SemPermissao"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NaoEncontrado"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Validacao"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/conta/refrigeracao/modelos": {
+            "get": {
+                "tags": [
+                    "Refrigeração"
+                ],
+                "summary": "Lista modelos de equipamento de refrigeração",
+                "operationId": "4e97b27b94f410be5295dcd680e3ec37",
+                "responses": {
+                    "200": {
+                        "description": "Sucesso"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/SemPermissao"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Refrigeração"
+                ],
+                "summary": "Cadastra modelo (administrador e gestor)",
+                "operationId": "f483d6e62ad6b78b0611df2c562bd9a1",
+                "responses": {
+                    "201": {
+                        "description": "Criado"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/SemPermissao"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Validacao"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/conta/refrigeracao/modelos/{id}": {
+            "put": {
+                "tags": [
+                    "Refrigeração"
+                ],
+                "summary": "Atualiza modelo (administrador e gestor)",
+                "operationId": "1e2d88697c5d935e64908465a9be6acf",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/Id"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Sucesso"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/SemPermissao"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NaoEncontrado"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Validacao"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/conta/refrigeracao/equipamentos": {
+            "get": {
+                "tags": [
+                    "Refrigeração"
+                ],
+                "summary": "Lista equipamentos de refrigeração",
+                "operationId": "694c62043d08b795b2d927c5673ed09e",
+                "responses": {
+                    "200": {
+                        "description": "Sucesso"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/SemPermissao"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Refrigeração"
+                ],
+                "summary": "Cadastra equipamento (administrador e gestor)",
+                "operationId": "dcc01a0e52d7911ee5f8e4644e4661ed",
+                "responses": {
+                    "201": {
+                        "description": "Criado"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/SemPermissao"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Validacao"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/conta/refrigeracao/equipamentos/{id}": {
+            "get": {
+                "tags": [
+                    "Refrigeração"
+                ],
+                "summary": "Detalha equipamento, com histórico de transferências",
+                "operationId": "be0d1b4ce979ec690fb74ad1f77b0da6",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/Id"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Sucesso"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/SemPermissao"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NaoEncontrado"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Refrigeração"
+                ],
+                "summary": "Atualiza equipamento (administrador e gestor; horímetro não pode diminuir)",
+                "operationId": "098eaa0a0d0f96d30a20b1400eb6eb32",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/Id"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Sucesso"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/SemPermissao"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NaoEncontrado"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Validacao"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/conta/refrigeracao/equipamentos/{id}/transferir": {
+            "post": {
+                "tags": [
+                    "Refrigeração"
+                ],
+                "summary": "Transfere equipamento para outro veículo ou para o estoque (administrador e gestor)",
+                "operationId": "5c2520f4d589df1f160f09c0e3150bb4",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/Id"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Transferido"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/SemPermissao"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NaoEncontrado"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Validacao"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/conta/refrigeracao/planos": {
+            "get": {
+                "tags": [
+                    "Refrigeração"
+                ],
+                "summary": "Lista planos de manutenção preventiva",
+                "operationId": "783319f225737ec2ee72f92abc2e64e0",
+                "responses": {
+                    "200": {
+                        "description": "Sucesso"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/SemPermissao"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Refrigeração"
+                ],
+                "summary": "Cadastra plano preventivo: exige intervalo em dias, em horas, ou nos dois (administrador e gestor)",
+                "operationId": "6cbb2df9c91b964ed5878190c6af8b54",
+                "responses": {
+                    "201": {
+                        "description": "Criado"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/SemPermissao"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Validacao"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/conta/refrigeracao/planos/{id}": {
+            "put": {
+                "tags": [
+                    "Refrigeração"
+                ],
+                "summary": "Atualiza plano preventivo (administrador e gestor); não pode ficar sem intervalo",
+                "operationId": "00585dbb644a34b427ce212c4ef45bb6",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/Id"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Sucesso"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/SemPermissao"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NaoEncontrado"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Validacao"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/conta/refrigeracao/preventivas": {
+            "get": {
+                "tags": [
+                    "Refrigeração"
+                ],
+                "summary": "Status da preventiva por equipamento e plano aplicável (em dia, vence em breve, vencida, sem base)",
+                "operationId": "8e9bd129bd2a8c5e155ce0b46b01db29",
+                "parameters": [
+                    {
+                        "name": "situacao",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "vencida",
+                                "vence_em_breve",
+                                "em_dia",
+                                "sem_base"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Sucesso"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/SemPermissao"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Validacao"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/conta/refrigeracao/equipamentos/{id}/execucoes": {
+            "post": {
+                "tags": [
+                    "Refrigeração"
+                ],
+                "summary": "Registra execução de preventiva e recalcula o próximo vencimento (administrador e gestor)",
+                "operationId": "9583f67a50aeff46ed8c22debb4ee21f",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/Id"
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Registrada, com a linha de status recalculada"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/NaoAutenticado"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/SemPermissao"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NaoEncontrado"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Validacao"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
         }
     },
     "components": {
@@ -9879,6 +10492,10 @@
         {
             "name": "Operação",
             "description": "Operação"
+        },
+        {
+            "name": "Refrigeração",
+            "description": "Refrigeração"
         }
     ]
 }
