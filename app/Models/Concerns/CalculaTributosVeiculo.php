@@ -14,9 +14,9 @@ trait CalculaTributosVeiculo
 {
     /**
      * A isenção por idade, a taxa de licenciamento, as fichas técnicas do catálogo e o
-     * tanque são de carros de passeio. Moto e caminhão têm IPVA estimado com a alíquota
-     * do tipo (config/tributos.php), mas o app não afirma isenção por idade nem estima a
-     * taxa de licenciamento deles: as regras não estão cadastradas.
+     * tanque são de carros de passeio. Moto, caminhão e utilitário têm IPVA estimado com a
+     * alíquota do tipo (config/tributos.php; o utilitário usa a de carro), mas o app não afirma
+     * isenção por idade nem estima a taxa de licenciamento deles: as regras não estão cadastradas.
      */
     public function ehCarro(): bool
     {
@@ -97,6 +97,8 @@ trait CalculaTributosVeiculo
             TipoVeiculo::Carro => config("tributos.estados.{$this->uf}.ipva"),
             TipoVeiculo::Moto => config("tributos.ipva_moto.{$this->uf}"),
             TipoVeiculo::Caminhao => config("tributos.ipva_caminhao.{$this->uf}"),
+            // Furgão e van leve são automóvel para o IPVA: a alíquota é a de carro.
+            TipoVeiculo::Utilitario => config("tributos.estados.{$this->uf}.ipva"),
         };
 
         return $aliquota === null ? null : (float) $aliquota;
@@ -108,6 +110,7 @@ trait CalculaTributosVeiculo
             TipoVeiculo::Carro => config('tributos.aliquota_media_ipva'),
             TipoVeiculo::Moto => config('tributos.aliquota_media_ipva_moto'),
             TipoVeiculo::Caminhao => config('tributos.aliquota_media_ipva_caminhao'),
+            TipoVeiculo::Utilitario => config('tributos.aliquota_media_ipva'),
         };
     }
 
