@@ -49,6 +49,8 @@ use App\Http\Controllers\QrVeiculoController;
 use App\Http\Controllers\RefrigeracaoEquipamentoController;
 use App\Http\Controllers\RefrigeracaoFabricanteController;
 use App\Http\Controllers\RefrigeracaoModeloController;
+use App\Http\Controllers\RefrigeracaoPlanoPreventivoController;
+use App\Http\Controllers\RefrigeracaoPreventivaController;
 use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\RelatorioController;
 use App\Http\Controllers\SeguroController;
@@ -362,8 +364,13 @@ Route::middleware('auth.token')->group(function () {
         Route::get('/modelos', [RefrigeracaoModeloController::class, 'index']);
         Route::get('/equipamentos', [RefrigeracaoEquipamentoController::class, 'index']);
         Route::get('/equipamentos/{id}', [RefrigeracaoEquipamentoController::class, 'show'])->whereNumber('id');
+        Route::get('/planos', [RefrigeracaoPlanoPreventivoController::class, 'index']);
+        Route::get('/preventivas', [RefrigeracaoPreventivaController::class, 'index']);
 
         Route::middleware('papel:administrador,gestor')->group(function () {
+            Route::post('/planos', [RefrigeracaoPlanoPreventivoController::class, 'store']);
+            Route::put('/planos/{id}', [RefrigeracaoPlanoPreventivoController::class, 'update'])->whereNumber('id');
+            Route::post('/equipamentos/{id}/execucoes', [RefrigeracaoPreventivaController::class, 'registrarExecucao'])->whereNumber('id');
             Route::post('/fabricantes', [RefrigeracaoFabricanteController::class, 'store']);
             Route::put('/fabricantes/{id}', [RefrigeracaoFabricanteController::class, 'update'])->whereNumber('id');
             Route::post('/modelos', [RefrigeracaoModeloController::class, 'store']);

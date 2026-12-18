@@ -35,7 +35,13 @@ class RefrigeracaoEquipamentoController extends Controller
     public function store(Request $request): JsonResponse
     {
         // O padrão vem do banco, mas o Eloquent não o conhece na resposta: definimos aqui.
-        $equipamento = RefrigeracaoEquipamento::create($this->validar($request) + ['situacao' => 'disponivel']);
+        $dados = $this->validar($request) + ['situacao' => 'disponivel'];
+
+        if (isset($dados['horimetro'])) {
+            $dados['horimetro_atualizado_em'] = now();
+        }
+
+        $equipamento = RefrigeracaoEquipamento::create($dados);
 
         return response()->json($this->detalhe($equipamento->load(self::RELACOES)), 201);
     }
@@ -66,6 +72,10 @@ class RefrigeracaoEquipamentoController extends Controller
 
         if (isset($dados['horimetro']) && $equipamento->horimetro !== null && $dados['horimetro'] < $equipamento->horimetro) {
             return $this->horimetroRecuou($equipamento->horimetro);
+        }
+
+        if (isset($dados['horimetro'])) {
+            $dados['horimetro_atualizado_em'] = now();
         }
 
         $equipamento->update($dados);
@@ -129,6 +139,7 @@ class RefrigeracaoEquipamentoController extends Controller
                 'veiculo_conta_id' => $destino,
                 'data_instalacao' => $destino ? $agora->toDateString() : $equipamento->data_instalacao,
                 'horimetro' => $horimetro ?? $equipamento->horimetro,
+                'horimetro_atualizado_em' => $horimetro !== null ? $agora : $equipamento->horimetro_atualizado_em,
                 // Sem veículo, o equipamento volta ao estoque; ao receber um veículo, sai do estoque.
                 'situacao' => match (true) {
                     $destino === null => 'em_estoque',
