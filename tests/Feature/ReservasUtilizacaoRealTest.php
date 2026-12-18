@@ -109,7 +109,8 @@ class ReservasUtilizacaoRealTest extends TestCase
         $this->reservar($amanha->copy()->setHour(22)->toDateTimeString(), $amanha->copy()->addDay()->setHour(6)->toDateTimeString())
             ->assertStatus(201);
 
-        $sabado = now()->next('Saturday')->setTime(7, 0);
+        // Sábado da semana seguinte: o "próximo sábado" pode ser amanhã, e a reserva da noite acima o ocuparia.
+        $sabado = now()->next('Saturday')->addWeek()->setTime(7, 0);
         $this->reservar($sabado->toDateTimeString(), $sabado->copy()->addDays(2)->toDateTimeString())
             ->assertStatus(201);
     }
