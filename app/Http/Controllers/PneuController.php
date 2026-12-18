@@ -19,6 +19,9 @@ use Illuminate\Validation\Rule;
  */
 class PneuController extends Controller
 {
+    /** Tentativas da transação quando o banco derruba uma por deadlock (ver emTransacao). */
+    private const TENTATIVAS_NA_TRANSACAO = 3;
+
     private const DESTINOS = ['estoque' => 'estoque', 'recapagem' => 'recapagem', 'sucata' => 'sucateado'];
 
     public function index(Request $request): JsonResponse
@@ -269,6 +272,11 @@ class PneuController extends Controller
      * Roda a mudança numa transação, com o pneu travado. A ação devolve nulo quando deu certo
      * (e a resposta é o pneu atualizado) ou a resposta de erro que deve sair.
      *
+     * Duas montagens de pneus diferentes na mesma posição do mesmo veículo travam o pneu de cada
+     * uma e conferem a posição ao mesmo tempo: o MySQL resolve derrubando uma delas (deadlock).
+     * Por isso a transação é repetida: na segunda vez ela enxerga o pneu da outra e é recusada
+     * com a mensagem normal, em vez de virar erro 500 (ver ConcorrenciaPneuTest).
+     *
      * @param  callable(Pneu): ?JsonResponse  $acao
      */
     private function emTransacao($id, callable $acao): JsonResponse
@@ -287,7 +295,7 @@ class PneuController extends Controller
             }
 
             return response()->json($this->detalhe($pneu->fresh('veiculo')));
-        });
+        }, self::TENTATIVAS_NA_TRANSACAO);
     }
 
     /** @param  array<string, mixed>  $campos */
