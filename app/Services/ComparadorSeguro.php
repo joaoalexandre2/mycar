@@ -13,7 +13,7 @@ class ComparadorSeguro
 {
     /**
      * Percentuais do valor FIPE (por ano) de cada tipo; null onde não há fonte confiável
-     * (caminhão). Ver config/seguro.php.
+     * (caminhão e utilitário). Ver config/seguro.php.
      *
      * @return array{percentual_baixo: float, percentual_medio: float, percentual_alto: float}|null
      */
@@ -26,7 +26,7 @@ class ComparadorSeguro
                 'percentual_alto' => (float) config('seguro.percentual_alto'),
             ],
             TipoVeiculo::Moto => config('seguro.moto'),
-            TipoVeiculo::Caminhao => null,
+            TipoVeiculo::Caminhao, TipoVeiculo::Utilitario => null,
         };
     }
 

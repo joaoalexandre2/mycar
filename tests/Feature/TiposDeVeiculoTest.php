@@ -46,8 +46,10 @@ class TiposDeVeiculoTest extends TestCase
         $this->assertSame('carros', TipoVeiculo::Carro->fipe());
         $this->assertSame('motos', TipoVeiculo::Moto->fipe());
         $this->assertSame('caminhoes', TipoVeiculo::Caminhao->fipe());
-        $this->assertSame(['carro', 'moto', 'caminhao'], TipoVeiculo::valores());
+        $this->assertSame('carros', TipoVeiculo::Utilitario->fipe());
+        $this->assertSame(['carro', 'moto', 'caminhao', 'utilitario'], TipoVeiculo::valores());
         $this->assertSame('Caminhão', TipoVeiculo::Caminhao->rotulo());
+        $this->assertSame('Utilitário', TipoVeiculo::Utilitario->rotulo());
     }
 
     public function test_sem_informar_o_tipo_o_veiculo_da_conta_e_carro(): void
@@ -74,6 +76,17 @@ class TiposDeVeiculoTest extends TestCase
 
         $this->assertSame('moto', $tipos['ABC1D23']);
         $this->assertSame('caminhao', $tipos['DEF2G34']);
+    }
+
+    public function test_cadastra_utilitario_na_conta_e_o_tipo_volta_na_lista(): void
+    {
+        [, $headers] = $this->autenticarConta('frota');
+
+        $this->postJson('/api/conta/veiculos', $this->dados(['marca' => 'Fiat', 'modelo' => 'Fiorino', 'tipo_veiculo' => 'utilitario']), $headers)
+            ->assertStatus(201)
+            ->assertJsonPath('tipo_veiculo', 'utilitario');
+
+        $this->assertSame('utilitario', $this->getJson('/api/conta/veiculos?all=1', $headers)->json('0.tipo_veiculo'));
     }
 
     public function test_recusa_tipo_que_nao_existe(): void
@@ -214,6 +227,19 @@ class TiposDeVeiculoTest extends TestCase
         $this->assertNotNull($carro->licenciamento_valor);
         $this->assertNull($moto->licenciamento_valor);
         $this->assertNull($caminhao->licenciamento_valor);
+        $this->assertNull($this->veiculoCom('utilitario', 'SP', 90000)->licenciamento_valor);
+    }
+
+    public function test_utilitario_usa_a_aliquota_de_carro_do_estado_mas_nao_recebe_isencao_por_idade(): void
+    {
+        // Em SP, automóvel paga 4%: o furgão leve também.
+        $this->assertEqualsWithDelta(4000.0, $this->veiculoCom('utilitario', 'SP', 100000)->ipva_estimado, 0.001);
+        $this->assertFalse($this->veiculoCom('utilitario', 'SP', 100000)->ipva_aliquota_media);
+
+        // Com mais de 20 anos o carro é isento; para o utilitário o app não afirma isenção.
+        $antigo = new VeiculoConta($this->dados(['tipo_veiculo' => 'utilitario', 'ano' => 2000, 'uf' => 'SP', 'fipe_valor' => 30000]));
+        $this->assertFalse($antigo->isento_ipva);
+        $this->assertNotNull($antigo->ipva_estimado);
     }
 
     // ----------------------------------------------- IPVA de moto e de caminhão
