@@ -45,6 +45,7 @@ use App\Http\Controllers\OrdemServicoController;
 use App\Http\Controllers\PainelFrotaController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\PessoaFrotaController;
+use App\Http\Controllers\PneuController;
 use App\Http\Controllers\QrVeiculoController;
 use App\Http\Controllers\RefrigeracaoEquipamentoController;
 use App\Http\Controllers\RefrigeracaoFabricanteController;
@@ -372,6 +373,25 @@ Route::middleware('auth.token')->group(function () {
         Route::post('/usos/{id}/checklist', [ChecklistUsoController::class, 'store']);
         // QR Code do veículo: quem escaneia vê as reservas de hoje
         Route::get('/qr/{token}', [QrVeiculoController::class, 'resolver']);
+    });
+
+    // Pneus (Fase 3): leitura para toda a frota; cadastro, montagem, rodízio e medição só para administrador e gestor.
+    Route::middleware('perfil:frota')->prefix('conta/pneus')->group(function () {
+        Route::get('/', [PneuController::class, 'index']);
+        Route::get('/{id}', [PneuController::class, 'show'])->whereNumber('id');
+
+        Route::middleware('papel:administrador,gestor')->group(function () {
+            Route::post('/', [PneuController::class, 'store']);
+            Route::put('/{id}', [PneuController::class, 'update'])->whereNumber('id');
+
+            Route::middleware('throttle:60,1')->group(function () {
+                Route::post('/{id}/montar', [PneuController::class, 'montar'])->whereNumber('id');
+                Route::post('/{id}/rodizio', [PneuController::class, 'rodizio'])->whereNumber('id');
+                Route::post('/{id}/desmontar', [PneuController::class, 'desmontar'])->whereNumber('id');
+                Route::post('/{id}/retorno-recapagem', [PneuController::class, 'retornoDaRecapagem'])->whereNumber('id');
+                Route::post('/{id}/medicoes', [PneuController::class, 'medir'])->whereNumber('id');
+            });
+        });
     });
 
     // Refrigeração (Fase 1): leitura para toda a frota; cadastro e transferência só para administrador e gestor.
